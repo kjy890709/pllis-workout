@@ -308,7 +308,7 @@ function render(){
     const es=entries.filter(e=>e.date===k&&!hidden[e.m]).sort(sorter);
     const cls=['day',d.getMonth()!==mo?'out':'',k===tk?'td':'',k===sel?'sel':''].join(' ');
     h+=`<button class="${cls}" data-k="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일, 일정 ${es.length}개"><span class="n"><span>${d.getDate()}</span></span>
-      ${es.slice(0,3).map(e=>`<span class="chip${e.done?' done':''}" style="background:var(--t${e.m});border-color:var(--c${e.m})">${e.done?'✓ ':''}${esc(e.kind)}</span>`).join('')}
+      ${es.slice(0,3).map(e=>`<span class="chip${e.done?' done':''}" title="${esc(names[e.m])} / ${esc(e.kind)}" style="background:var(--t${e.m});border-color:var(--c${e.m})">${e.done?'✓ ':''}${esc(names[e.m])} / ${esc(e.kind)}</span>`).join('')}
       ${es.length>3?`<span class="chip" style="border-color:transparent;color:var(--mut)">+${es.length-3}</span>`:''}
       <span class="dots">${es.map(e=>`<span class="dot${e.done?' ok':''}" style="background:var(--c${e.m});color:var(--c${e.m})"></span>`).join('')}</span></button>`;
   }
