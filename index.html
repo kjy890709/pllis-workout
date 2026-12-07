@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pllis Workout Calendar</title>
+<link rel="icon" type="image/png" href="logo.png">
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -27,7 +28,7 @@ h1,h2,.big{font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:0}
 header{color:var(--ink);padding:26px max(4vw,16px) 6px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
 h1{font-size:clamp(30px,4.6vw,42px);text-wrap:balance;display:flex;align-items:center;gap:12px}
-h1::before{content:"";width:.7em;height:.7em;flex:none;background:linear-gradient(135deg,#5ec8ff,#6c63ff);transform:rotate(45deg);border-radius:4px}
+h1::before{content:"";width:1.7em;height:1.7em;flex:none;background:url("logo.png") center/contain no-repeat}
 .nav{display:flex;align-items:center;gap:8px}
 .nav b{font-weight:600;font-size:24px;min-width:6.4em;text-align:center;letter-spacing:-.02em}
 button,select,input{font:inherit;font-size:16px;color:inherit}
@@ -84,7 +85,8 @@ dialog form{border:0;padding:0}
 #login{position:fixed;inset:0;z-index:20;background:var(--grad);background-color:var(--bg);color:var(--ink);display:grid;place-items:center;padding:24px}
 #login[hidden]{display:none}
 #login .box{max-width:440px;text-align:center;display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:36px 28px;box-shadow:var(--shadow)}
-#login h1{font-size:clamp(28px,7vw,38px);justify-content:center;flex-direction:column;gap:14px}
+#login h1{font-size:clamp(28px,7vw,38px);justify-content:center;flex-direction:column;gap:10px}
+#login h1::before{width:3.2em;height:3.2em}
 #login p{margin:0;color:var(--mut);text-wrap:balance}
 .gbtn{background:var(--btn);color:var(--btnink);border:0;font-weight:600;min-height:52px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 26px}
 .gbtn[hidden]{display:none}
