@@ -3,80 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>우리 운동 캘린더</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<title>플리 운동 캘랜더</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/* VOICE: 체육관 벽 화이트보드처럼 힘 있고 정돈된 톤
-   IDEA: 세 사람이 자석을 붙여 쓰는 한 달짜리 운동 보드
-   PICTURE: 월간 달력 자체가 그림 — 사람별 색 자석(칩)이 칸을 채움
-   COLOUR and TYPE: 흰 보드/짙은 고무매트, 사람 색 빨강·파랑·노랑; Black Han Sans + Noto Sans KR
-   LAYOUT: 상단 제목·월 이동·멤버 현황, 아래 달력 + 오른쪽(모바일은 아래) 선택한 날 패널 */
-:root{color-scheme:light dark;--bg:light-dark(#f4f4f1,#14161a);--card:light-dark(#fff,#1d2026);--ink:light-dark(#15171c,#eef0f3);--mut:light-dark(#646a75,#9aa1ad);--line:light-dark(#e2e2dc,#2c3038);--mat:light-dark(#22252b,#0c0d10);
---c0:#e6261f;--c1:#0a5cff;--c2:#e8a200;--t0:light-dark(#fde5e4,#3a1716);--t1:light-dark(#e1ebff,#14244a);--t2:light-dark(#fff1cc,#3a2e0c)}
+/* VOICE: 사내 업무 포털처럼 밝고 차분한 톤
+   IDEA: 연보라·하늘빛 그라데이션 위에 흰 카드가 떠 있는 업무 대시보드
+   PICTURE: 월간 달력 자체가 그림, 사람별 색 칩이 칸을 채움
+   COLOUR and TYPE: 라벤더→하늘 그라데이션, 흰 카드, 청록 포인트, 검정 알약 버튼; Pretendard
+   LAYOUT: 기존 그대로 (상단 제목·월 이동·멤버 현황, 달력 + 선택한 날 패널) */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0fb,#11131c);--grad:light-dark(linear-gradient(135deg,#e6e9ff 0%,#eef4ff 45%,#e3efff 100%),linear-gradient(135deg,#171a2b 0%,#121522 50%,#101828 100%));
+--card:light-dark(#ffffff,#1a1d2b);--ink:light-dark(#1b1d29,#eceefa);--mut:light-dark(#737791,#9ea2bd);--line:light-dark(#e7e9f3,#2a2e42);
+--soft:light-dark(#f4f5ff,#22263a);--pill:light-dark(#cdd1f6,#3a3f60);--acc:#1fb5c9;--btn:light-dark(#16171d,#f1f2fb);--btnink:light-dark(#fff,#15161d);
+--shadow:0 10px 30px light-dark(rgba(92,102,190,.10),rgba(0,0,0,.35));
+--c0:#6c63ff;--c1:#17b3c7;--c2:#ff7488;
+--t0:light-dark(#efeeff,#27244a);--t1:light-dark(#e3f7fa,#123238);--t2:light-dark(#ffecef,#3c1e25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.05;margin:0}
-header{background:var(--mat);color:#fff;padding:22px max(4vw,16px) 20px}
+body{margin:0;background:var(--grad);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.big{font-family:inherit;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+header{color:var(--ink);padding:26px max(4vw,16px) 6px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
-h1{font-size:clamp(32px,5vw,46px);text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,42px);text-wrap:balance;display:flex;align-items:center;gap:12px}
+h1::before{content:"";width:.7em;height:.7em;flex:none;background:linear-gradient(135deg,#5ec8ff,#6c63ff);transform:rotate(45deg);border-radius:4px}
 .nav{display:flex;align-items:center;gap:8px}
-.nav b{font-family:"Black Han Sans";font-weight:400;font-size:26px;min-width:6.2em;text-align:center}
+.nav b{font-weight:800;font-size:24px;min-width:6.4em;text-align:center;letter-spacing:-.02em}
 button,select,input{font:inherit;font-size:16px;color:inherit}
-button{cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:44px;padding:0 14px}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--c1);outline-offset:2px}
-.nav button{background:#ffffff14;border-color:#ffffff30;color:#fff;width:44px;padding:0;font-size:20px}
-.nav .today{width:auto;padding:0 14px;font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1240px;margin:18px auto 0}
-.st{border-radius:12px;padding:12px 14px;background:#ffffff0d;border:1px solid #ffffff1f;cursor:pointer;text-align:left;color:#fff;min-height:0;display:block;width:100%}
-.st.off{opacity:.4}
+button{cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--card);min-height:44px;padding:0 16px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav button{background:var(--card);border-color:var(--line);color:var(--ink);width:44px;padding:0;font-size:20px;box-shadow:var(--shadow)}
+.nav .today{width:auto;padding:0 16px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1240px;margin:20px auto 0}
+.st{border-radius:18px;padding:14px 16px;background:light-dark(rgba(255,255,255,.75),rgba(26,29,43,.8));border:1px solid var(--line);box-shadow:var(--shadow);cursor:pointer;text-align:left;color:var(--ink);min-height:0;display:block;width:100%}
+.st.off{opacity:.45}
 .st .nm{display:flex;align-items:center;gap:8px;font-weight:700}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
-.st .num{font-family:"Black Han Sans";font-size:28px;margin-top:4px}
-.st .num small{font-family:"Noto Sans KR";font-size:13px;color:#c9ccd3;margin-left:6px}
-.bar{height:6px;border-radius:3px;background:#ffffff22;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
-main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
-.cal{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.st .num{font-weight:800;font-size:28px;margin-top:4px;letter-spacing:-.02em}
+.st .num small{font-weight:500;font-size:13px;color:var(--mut);margin-left:6px;letter-spacing:0}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
+main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
 .wk,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-.wk div{padding:8px;font-size:13px;color:var(--mut);font-weight:700;text-align:center;border-bottom:1px solid var(--line)}
-.wk div:first-child{color:var(--c0)}.wk div:last-child{color:var(--c1)}
+.wk div{padding:10px 8px;font-size:13px;color:var(--mut);font-weight:700;text-align:center;border-bottom:1px solid var(--line)}
+.wk div:first-child{color:var(--c2)}.wk div:last-child{color:#4f7cff}
 .day{min-height:108px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch;justify-content:flex-start}
 .day:nth-child(7n){border-right:0}
-.day.out{background:light-dark(#fafaf8,#191b20);color:var(--mut)}
+.day:hover{background:var(--soft)}
+.day.out{background:light-dark(#fafaff,#161928);color:var(--mut)}
 .day .n{font-size:13px;font-weight:700;display:flex;justify-content:space-between}
-.day.td .n span{background:var(--ink);color:var(--card);border-radius:10px;padding:0 7px}
-.day.sel{box-shadow:inset 0 0 0 3px var(--ink)}
+.day.td .n span{background:linear-gradient(135deg,#5ec8ff,#6c63ff);color:#fff;border-radius:10px;padding:0 7px}
+.day.sel{box-shadow:inset 0 0 0 2px var(--c0);background:var(--soft)}
 .chip{font-size:12px;line-height:1.35;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-left:4px solid}
 .chip.done{text-decoration:line-through;opacity:.6}
 .dots{display:none;gap:3px;flex-wrap:wrap}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;position:sticky;top:16px}
-.panel h2{font-size:28px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;position:sticky;top:16px;box-shadow:var(--shadow)}
+.panel h2{font-size:26px}
 .panel .sub{color:var(--mut);font-size:14px;margin:4px 0 14px}
 .list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.it{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;border-radius:10px;padding:6px 6px 6px 4px;border-left:5px solid}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;border-radius:14px;padding:6px 6px 6px 4px;border-left:5px solid}
 .it .ck{width:44px;padding:0;font-size:18px;background:var(--card)}
 .it .tx b{display:block}.it .tx span{font-size:13px;color:var(--mut);display:block;overflow-wrap:anywhere}
 .it.done .tx b{text-decoration:line-through;opacity:.65}
 .it .del{width:44px;padding:0;border:0;background:none;color:var(--mut);font-size:20px}
-.empty{color:var(--mut);font-size:14px;padding:14px;border:1px dashed var(--line);border-radius:10px;text-align:center}
+.empty{color:var(--mut);font-size:14px;padding:14px;border:1px dashed var(--pill);border-radius:14px;text-align:center;background:var(--soft)}
 form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 form label{font-size:13px;font-weight:700;color:var(--mut);display:grid;gap:4px}
-form select,form input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 10px;width:100%}
+form select,form input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 12px;width:100%}
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.who{display:flex;gap:6px;flex-wrap:wrap}
-.who button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
-.who button[aria-pressed=true]{border:2px solid var(--ink);font-weight:700}
-.pre{display:flex;gap:6px;flex-wrap:wrap}.pre button{min-height:34px;font-size:13px;padding:0 10px;border-radius:17px}
-.add{background:var(--ink);color:var(--card);border:0;font-weight:700}
+.pre{display:flex;gap:6px;flex-wrap:wrap}.pre button{min-height:34px;font-size:13px;padding:0 12px;border-color:var(--pill);background:var(--soft);color:light-dark(#3d4170,#c9cdf5)}
+.pre button:hover{border-color:var(--c0)}
+.add{background:var(--btn);color:var(--btnink);border:0;font-weight:700}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut);margin-top:14px}
 .foot button{min-height:36px;font-size:13px}
-#note{font-size:13px;color:#ffd78a;max-width:1240px;margin:10px auto 0;min-height:1em}
-dialog{border:0;border-radius:14px;background:var(--card);color:var(--ink);padding:20px;width:min(360px,92vw)}
-dialog::backdrop{background:#0008}
+#note{font-size:13px;color:light-dark(#5048d8,#a9a4ff);font-weight:600;max-width:1240px;margin:10px auto 0;min-height:1em}
+dialog{border:1px solid var(--line);border-radius:22px;background:var(--card);color:var(--ink);padding:22px;width:min(380px,92vw);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(30,32,60,.35);backdrop-filter:blur(2px)}
 dialog form{border:0;padding:0}
+#login{position:fixed;inset:0;z-index:20;background:var(--grad);background-color:var(--bg);color:var(--ink);display:grid;place-items:center;padding:24px}
+#login[hidden]{display:none}
+#login .box{max-width:440px;text-align:center;display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:36px 28px;box-shadow:var(--shadow)}
+#login h1{font-size:clamp(28px,7vw,38px);justify-content:center}
+#login p{margin:0;color:var(--mut);text-wrap:balance}
+.gbtn{background:var(--btn);color:var(--btnink);border:0;font-weight:700;min-height:52px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 26px}
+.gbtn[hidden]{display:none}
+.gbtn svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px}
+#lout{background:none;color:var(--mut)}
+.mine{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
+.mine b{color:var(--ink)}
+.slots{display:flex;gap:8px;flex-wrap:wrap}.slots label{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:500;color:var(--ink);cursor:pointer;min-width:90px}
+.slots input{width:auto;min-height:0}.slots label:has(input:checked){border:2px solid var(--c0);font-weight:700;background:var(--soft)}
+.slots label:has(input:disabled){opacity:.45;cursor:not-allowed}
+.me-chip{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
-@media(max-width:600px){.stats{gap:6px}.st{padding:8px}.st .num{font-size:22px}.st .num small{display:block;margin:0}
+@media(max-width:600px){.stats{gap:6px}.st{padding:10px}.st .num{font-size:22px}.st .num small{display:block;margin:0}
 .day{min-height:62px;padding:4px;align-items:center}.day .n{justify-content:center}.chip{display:none}.dots{display:flex;justify-content:center}.dots .dot{width:8px;height:8px}.dot.ok{outline:2px solid var(--card);box-shadow:0 0 0 1px currentColor}}
 @media(prefers-reduced-motion:no-preference){.it{animation:pop .25s ease-out}@keyframes pop{from{transform:translateY(4px);opacity:0}}}
 </style>
@@ -84,7 +103,7 @@ dialog form{border:0;padding:0}
 <body>
 <header>
   <div class="top">
-    <h1>우리 운동 캘린더</h1>
+    <h1>플리 운동 캘랜더</h1>
     <div class="nav"><button id="prev" aria-label="이전 달">‹</button><b id="mon"></b><button id="next" aria-label="다음 달">›</button><button class="today" id="tdy">오늘</button></div>
   </div>
   <div class="stats" id="stats"></div>
@@ -100,7 +119,7 @@ dialog form{border:0;padding:0}
     <div class="sub" id="dsub"></div>
     <div class="list" id="list"></div>
     <form id="f">
-      <label>누가<div class="who" id="who"></div></label>
+      <div class="mine" id="mine"></div>
       <label for="kind">운동</label>
       <input id="kind" maxlength="40" placeholder="예: 하체, 러닝 5km" required>
       <div class="pre" id="pre"></div>
@@ -110,28 +129,28 @@ dialog form{border:0;padding:0}
       </div>
       <button class="add" type="submit">일정 추가</button>
     </form>
-    <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="ren" type="button">이름 바꾸기</button><button id="share" type="button">링크 복사</button><button id="chg" type="button">코드 변경</button></div>
+    <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="prof" type="button">내 프로필</button><button id="share" type="button">링크 복사</button><button id="mig" type="button" hidden>예전 일정 가져오기</button><button id="out" type="button">로그아웃</button></div>
   </aside>
 </main>
-<dialog id="dlg">
-  <form id="rf" method="dialog">
-    <h2 style="font-size:24px">멤버 이름</h2>
-    <label>멤버 1<input id="n0" maxlength="12" required></label>
-    <label>멤버 2<input id="n1" maxlength="12" required></label>
-    <label>멤버 3<input id="n2" maxlength="12" required></label>
-    <div class="row2"><button type="button" id="rc">취소</button><button class="add" type="submit">저장</button></div>
+<dialog id="pdlg">
+  <form id="pf">
+    <h2 style="font-size:24px">내 프로필</h2>
+    <p style="margin:0;font-size:14px;color:var(--mut)" id="pmail"></p>
+    <label>이름 (달력에 보이는 이름)<input id="pname" maxlength="12" required placeholder="예: 지영"></label>
+    <label>내 색<div class="slots" id="slots"></div></label>
+    <div class="row2"><button type="button" id="pc">취소</button><button class="add" type="submit">저장</button></div>
   </form>
 </dialog>
-<dialog id="gate">
-  <form id="gf">
-    <h2 style="font-size:24px">입장 코드</h2>
-    <p style="margin:0;font-size:14px;color:var(--mut)">세 사람이 같은 코드를 쓰면 같은 달력을 봐요. 처음이라면 아래 추천 코드를 그대로 쓰고, 나머지 두 분에게 "링크 복사"로 공유하세요. 코드를 아는 사람만 들어올 수 있어요.</p>
-    <label>코드 (영문·숫자 16자 이상)<input id="code" minlength="16" maxlength="64" pattern="[A-Za-z0-9_-]{16,64}" autocomplete="off" required></label>
-    <button class="add" type="submit">입장</button>
-  </form>
-</dialog>
+<div id="login" hidden>
+  <div class="box">
+    <h1>플리 운동 캘랜더</h1>
+    <p id="lmsg">세 사람 전용 달력이에요. 구글 계정으로 로그인하세요.</p>
+    <div><button class="gbtn" id="gin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-3-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>구글로 로그인</button></div>
+    <div><button id="lout" type="button" hidden style="background:none;color:#fff;border-color:#ffffff40">다른 계정으로 로그인</button></div>
+  </div>
+</div>
 
-<!-- ▼▼▼ Firebase 설정: 콘솔에서 복사한 firebaseConfig 값으로 바꾸세요 ▼▼▼ -->
+<!-- Firebase 설정 (웹에 공개되는 값이라 괜찮아요) -->
 <script>
 const firebaseConfig = {
   apiKey: "AIzaSyAyFT_m8m4EvfVlseV2CELuLD2BGr_Lnqw",
@@ -142,8 +161,8 @@ const firebaseConfig = {
   appId: "1:20298875198:web:eacb30a30220fb0579ac6f"
 };
 </script>
-<!-- ▲▲▲ 여기까지 ▲▲▲ -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 {
@@ -159,11 +178,14 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){re
 const now=new Date();
 let view=new Date(now.getFullYear(),now.getMonth(),1);
 let sel=key(now);
-let names=['멤버 1','멤버 2','멤버 3'];
-let me=ls.get('wk-me',0);
+const EMPTY=['빈 자리 1','빈 자리 2','빈 자리 3'];
+let names=EMPTY.slice();
+let profiles={}; // uid -> {name,m}
+let me=null;     // my slot 0..2, null until profile saved
+let user=null;
 let hidden=ls.get('wk-hidden',[false,false,false]);
 let entries=[]; // {id,date,m,kind,time,note,done}
-let db=null, col=null, readOnly=false;
+let db=null, auth=null, col=null, unsub=[];
 
 const note=t=>{$('note').textContent=t||''};
 
@@ -172,15 +194,13 @@ function render(){
   $('mon').textContent=y+'년 '+(mo+1)+'월';
   const mk=y+'-'+pad(mo+1);
   const inMonth=entries.filter(e=>e.date.startsWith(mk));
-  // stats
   const days=new Date(y,mo+1,0).getDate();
   $('stats').innerHTML=names.map((n,i)=>{
     const mine=inMonth.filter(e=>e.m===i),done=mine.filter(e=>e.done).length;
     const dd=new Set(mine.filter(e=>e.done).map(e=>e.date)).size;
-    return `<button class="st${hidden[i]?' off':''}" data-m="${i}" aria-pressed="${!hidden[i]}"><span class="nm"><span class="dot" style="background:var(--c${i})"></span>${esc(n)}</span>
+    return `<button class="st${hidden[i]?' off':''}" data-m="${i}" aria-pressed="${!hidden[i]}"><span class="nm"><span class="dot" style="background:var(--c${i})"></span>${esc(n)}${i===me?' (나)':''}</span>
       <div class="num">${done}/${mine.length}<small>완료 · 운동한 날 ${dd}일</small></div>
       <div class="bar"><i style="width:${mine.length?Math.round(done/mine.length*100):0}%;background:var(--c${i})"></i></div></button>`}).join('');
-  // grid
   const start=new Date(y,mo,1-new Date(y,mo,1).getDay());
   const weeks=Math.ceil((new Date(y,mo,1).getDay()+days)/7);
   const tk=key(now);let h='';
@@ -207,12 +227,11 @@ function renderDay(){
     <button class="ck" data-done="${esc(e.id)}" aria-label="완료 표시" aria-pressed="${e.done}">${e.done?'✓':''}</button>
     <div class="tx"><b>${esc(e.kind)}</b><span>${esc(names[e.m])}${e.time?' · '+esc(e.time):''}${e.note?' · '+esc(e.note):''}</span></div>
     <button class="del" data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">아래에서 이 날 운동을 추가하세요</div>';
-  $('who').innerHTML=names.map((n,i)=>`<button type="button" data-me="${i}" aria-pressed="${i===me}"><span class="dot" style="background:var(--c${i})"></span>${esc(n)}</button>`).join('');
+  $('mine').innerHTML=me==null?'먼저 <b>내 프로필</b>을 저장하세요':`<span class="me-chip"><span class="dot" style="background:var(--c${me})"></span><b>${esc(names[me])}</b></span> 일정으로 추가돼요`;
 }
 
 $('pre').innerHTML=PRESETS.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join('');
 $('pre').onclick=e=>{const b=e.target.closest('[data-p]');if(b){$('kind').value=b.dataset.p;$('kind').focus()}};
-$('who').onclick=e=>{const b=e.target.closest('[data-me]');if(b){me=+b.dataset.me;ls.set('wk-me',me);renderDay()}};
 $('grid').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;const d=parse(sel);
   if(d.getMonth()!==view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1);render();
   if(innerWidth<=900)document.querySelector('.panel').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
@@ -222,68 +241,106 @@ $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);sel
 $('tdy').onclick=()=>{view=new Date(now.getFullYear(),now.getMonth(),1);sel=key(now);render()};
 
 function fail(e){
-  if(e&&e.code==='permission-denied')note('저장이 거부됐어요. Firebase 보안 규칙을 확인해 주세요.');
+  if(e&&e.code==='permission-denied')note('권한이 없어요. 등록된 멤버 계정인지 확인해 주세요.');
   else if(e&&e.code==='resource-exhausted')note('오늘 무료 사용량을 다 썼어요. 내일 다시 시도해 주세요.');
   else note('저장하지 못했어요. 잠시 후 다시 시도해 주세요.');
 }
-async function write(fn){if(readOnly){note('수정 권한이 없어요.');return}try{await fn()}catch(e){fail(e);render()}}
+async function write(fn){try{await fn();return true}catch(e){fail(e);render();return false}}
 
 $('f').onsubmit=e=>{e.preventDefault();
-  const kind=$('kind').value.trim();if(!kind)return;
-  const item={date:sel,m:me,kind,time:$('time').value,note:$('memo').value.trim(),done:false,at:Date.now()};
+  if(me==null){openProfile();return}
+  const kind=$('kind').value.trim();if(!kind||!col)return;
+  const item={date:sel,m:me,kind,time:$('time').value,note:$('memo').value.trim(),done:false,at:Date.now(),uid:user.uid};
   $('kind').value='';$('memo').value='';
-  if(!col){item.id='l'+Date.now();entries.push(item);render();return}
   write(()=>col.add(item));
 };
 $('list').onclick=e=>{
   const c=e.target.closest('[data-done]'),d=e.target.closest('[data-del]');
-  if(c){const it=entries.find(x=>x.id===c.dataset.done);if(!it)return;
-    if(!col){it.done=!it.done;render();return}
-    write(()=>col.doc(it.id).update({done:!it.done}))}
-  if(d){const id=d.dataset.del;
-    if(!col){entries=entries.filter(x=>x.id!==id);render();return}
-    write(()=>col.doc(id).delete())}
+  if(c){const it=entries.find(x=>x.id===c.dataset.done);if(it)write(()=>col.doc(it.id).update({done:!it.done}))}
+  if(d)write(()=>col.doc(d.dataset.del).delete());
 };
-$('ren').onclick=()=>{names.forEach((n,i)=>$('n'+i).value=n);$('dlg').showModal()};
-$('rc').onclick=()=>$('dlg').close();
-$('rf').onsubmit=e=>{e.preventDefault();const nn=[0,1,2].map(i=>$('n'+i).value.trim()||names[i]);$('dlg').close();
-  if(nn.join()===names.join())return;names=nn;render();
-  if(mref)write(()=>mref.set({names:nn}))};
 
-render();
+// profile
+function openProfile(){
+  const mine=profiles[user.uid];
+  $('pmail').textContent=user.email||'';
+  $('pname').value=mine?mine.name:(user.displayName||'').slice(0,12);
+  const taken={};Object.entries(profiles).forEach(([u,p])=>{if(u!==user.uid)taken[p.m]=p.name});
+  let pick=mine?mine.m:[0,1,2].find(i=>!(i in taken));
+  $('slots').innerHTML=[0,1,2].map(i=>`<label><input type="radio" name="slot" value="${i}"${i===pick?' checked':''}${i in taken?' disabled':''}><span class="dot" style="background:var(--c${i})"></span>${i in taken?esc(taken[i]):['보라','청록','코랄'][i]}</label>`).join('');
+  $('pc').hidden=!mine;
+  $('pdlg').showModal();
+}
+$('pdlg').addEventListener('cancel',e=>{if(!profiles[user.uid])e.preventDefault()});
+$('pc').onclick=()=>$('pdlg').close();
+$('pf').onsubmit=async e=>{e.preventDefault();
+  const name=$('pname').value.trim().slice(0,12),r=document.querySelector('input[name=slot]:checked');
+  if(!name||!r){note('이름과 색을 골라 주세요.');return}
+  const ok=await write(()=>db.collection('profiles').doc(user.uid).set({name,m:+r.value,at:Date.now()}));
+  if(ok)$('pdlg').close();
+};
+$('prof').onclick=()=>user&&openProfile();
+$('out').onclick=()=>auth&&auth.signOut();
+$('lout').onclick=()=>auth&&auth.signOut().then(login);
+$('share').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);note('링크를 복사했어요. 두 분에게 보내 주세요.')}catch(e){note('복사가 안 돼요. 이 주소를 보내 주세요: '+u)}};
 
-const genCode=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return Array.from(a,x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')+'-'+String(now.getFullYear())};
-const validCode=c=>/^[A-Za-z0-9_-]{16,64}$/.test(c||'');
-let unsub=[],mref=null;
-function connect(code){
-  unsub.forEach(f=>f());unsub=[];entries=[];render();
-  ls.set('wk-code',code);if(location.hash.slice(1)!==code)history.replaceState(null,'','#'+code);
-  const room=db.collection('rooms').doc(code);
-  col=room.collection('entries');
+// one-time import from the old code-based calendar
+const oldCode=()=>{const c=location.hash.slice(1)||ls.get('wk-code','');return /^[A-Za-z0-9_-]{16,64}$/.test(c||'')?c:''};
+$('mig').onclick=async()=>{
+  const c=oldCode();if(!c)return;
+  $('mig').disabled=true;note('예전 일정을 가져오는 중…');
+  try{
+    const s=await db.collection('rooms').doc(c).collection('entries').get();
+    let n=0;
+    for(const d of s.docs){const v=d.data();
+      await col.doc('old-'+d.id).set({date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||'').slice(0,40),time:String(v.time||''),note:String(v.note||'').slice(0,80),done:!!v.done,at:Number(v.at)||Date.now(),uid:user.uid});n++}
+    ls.set('wk-migrated',c);$('mig').hidden=true;note(`예전 일정 ${n}개를 가져왔어요.`);
+  }catch(e){fail(e)}finally{$('mig').disabled=false}
+};
+
+function login(){
+  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+  auth.signInWithPopup(p).catch(e=>{
+    if(e&&/popup-blocked|operation-not-supported/.test(e.code))return auth.signInWithRedirect(p);
+    if(e&&/popup-closed|cancelled-popup/.test(e.code))return;
+    $('lmsg').textContent='로그인하지 못했어요: '+(e&&e.code||'알 수 없는 오류');
+  });
+}
+$('gin').onclick=login;
+
+function start(){
+  col=db.collection('entries');
   let t=setTimeout(()=>note('일정을 불러오는 중… 연결이 느려요.'),10000);
+  const denied=e=>{clearTimeout(t);
+    if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email} 계정은 멤버로 등록되지 않았어요. 등록된 구글 계정으로 로그인해 주세요.`;$('gin').hidden=true;$('lout').hidden=false}
+    else note('일정을 불러오지 못했어요. 새로고침해 주세요.')};
   unsub.push(col.onSnapshot(s=>{
     entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),note:String(v.note||''),done:!!v.done}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
     if(!s.metadata.fromCache){clearTimeout(t);if(/불러오는/.test($('note').textContent))note('')}
     render();
-  },e=>{clearTimeout(t);note(e&&e.code==='permission-denied'?'읽기가 거부됐어요. Firebase 보안 규칙을 확인해 주세요.':'일정을 불러오지 못했어요. 새로고침해 주세요.')}));
-  mref=room.collection('config').doc('members');
-  unsub.push(mref.onSnapshot(s=>{const v=s.exists&&s.data();if(v&&Array.isArray(v.names)&&v.names.length===3){names=v.names.map(x=>String(x).slice(0,12));render()}},()=>{}));
+  },denied));
+  let first=true;
+  unsub.push(db.collection('profiles').onSnapshot(s=>{
+    profiles={};names=EMPTY.slice();
+    s.docs.forEach(d=>{const v=d.data()||{};if([0,1,2].includes(v.m)){const n=String(v.name||'').slice(0,12)||'이름 없음';profiles[d.id]={name:n,m:v.m};names[v.m]=n}});
+    me=profiles[user.uid]?profiles[user.uid].m:null;
+    render();
+    if(first&&!s.metadata.fromCache){first=false;if(me==null&&!$('pdlg').open)openProfile()}
+  },denied));
+  const c=oldCode();$('mig').hidden=!c||ls.get('wk-migrated','')===c;
 }
-function askCode(){$('code').value=validCode(ls.get('wk-code',''))?ls.get('wk-code',''):genCode();$('gate').showModal()}
-$('gf').onsubmit=e=>{e.preventDefault();const c=$('code').value.trim();if(!validCode(c))return;$('gate').close();connect(c)};
-$('chg').onclick=askCode;
-$('share').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);note('링크를 복사했어요. 두 분에게 보내 주세요.')}catch(e){note('복사가 안 돼요. 주소창의 주소를 그대로 보내 주세요: '+location.href)}};
 
+render();
 try{
-  if(String(firebaseConfig.apiKey).includes('여기에'))throw new Error('config');
   firebase.initializeApp(firebaseConfig);
-  db=firebase.firestore();
-  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
-  const c=location.hash.slice(1)||ls.get('wk-code','');
-  if(validCode(c))connect(c);else askCode();
+  auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(u=>{
+    unsub.forEach(f=>f());unsub=[];entries=[];profiles={};names=EMPTY.slice();me=null;user=u;
+    if(!u){$('login').hidden=false;$('gin').hidden=false;$('lout').hidden=true;$('lmsg').textContent='세 사람 전용 달력이에요. 구글 계정으로 로그인하세요.';if($('pdlg').open)$('pdlg').close();render();return}
+    $('login').hidden=true;start();
+  });
 }catch(e){
-  db=null;
-  note(String(e.message)==='config'?'Firebase 설정이 아직 비어 있어요. index.html 위쪽 firebaseConfig에 값을 붙여넣어 주세요. (지금은 이 화면에만 임시로 저장돼요)':'Firebase에 연결하지 못했어요. 인터넷 연결이나 설정 값을 확인해 주세요.');
+  note('Firebase에 연결하지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.');
 }
 }
 </script>
