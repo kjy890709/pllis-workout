@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 입장 코드(16자 이상)를 아는 사람만 그 달력을 읽고 쓸 수 있어요.
+    match /rooms/{room}/entries/{id} {
+      allow read, delete: if room.size() >= 16;
+      allow create, update: if room.size() >= 16
+        && request.resource.data.kind is string && request.resource.data.kind.size() <= 40
+        && request.resource.data.m in [0, 1, 2]
+        && request.resource.data.date is string && request.resource.data.date.size() == 10;
+    }
+    match /rooms/{room}/config/{id} {
+      allow read, write: if room.size() >= 16;
+    }
+  }
+}
