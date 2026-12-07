@@ -104,6 +104,11 @@ dialog form{border:0;padding:0}
 .colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.colors label{min-width:0;padding:8px 10px;font-size:14px}
 .av{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;display:inline-grid;place-items:center;color:#fff;font-size:13px;font-weight:600;line-height:1}
 .av.sm{width:20px;height:20px;font-size:11px;vertical-align:-5px;margin-right:4px}
+img.av{background:var(--soft)}
+.chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.chars button{padding:0;min-height:0;aspect-ratio:1;border-radius:50%;overflow:hidden;border:2px solid transparent;background:var(--soft)}
+.chars button img{width:100%;height:100%;display:block}
+.chars button[aria-pressed=true]{border-color:var(--c0);box-shadow:0 0 0 3px var(--t0)}
 .pic{display:flex;align-items:center;gap:14px}.pic .av{width:64px;height:64px;font-size:24px}
 .pic .btns{display:flex;gap:6px;flex-wrap:wrap}.pic button{min-height:36px;font-size:13px}
 @media(max-width:480px){.colors{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -151,6 +156,7 @@ dialog form{border:0;padding:0}
     <h2 style="font-size:24px">내 프로필</h2>
     <p style="margin:0;font-size:14px;color:var(--mut)" id="pmail"></p>
     <div class="pic"><span id="ppic"></span><div class="btns"><button type="button" id="pupl">사진 선택</button><button type="button" id="pdel">사진 삭제</button></div><input id="pfile" type="file" accept="image/*" hidden></div>
+    <label>기본 캐릭터<div class="chars" id="chars"></div></label>
     <label>이름 (달력에 보이는 이름)<input id="pname" maxlength="12" required placeholder="예: 지영"></label>
     <label>내 색<div class="slots colors" id="slots"></div></label>
     <div class="row2"><button type="button" id="pc">취소</button><button class="add" type="submit">저장</button></div>
@@ -205,7 +211,8 @@ let names=EMPTY.slice();
 let profiles={}; // uid -> {name,m,c,photo}
 let photos=[null,null,null];
 const PAL=[['보라','#6c63ff','#efeeff','#27244a'],['청록','#17b3c7','#e3f7fa','#123238'],['코랄','#ff7488','#ffecef','#3c1e25'],['파랑','#3b82f6','#e6efff','#162a4d'],['회색','#8a90a6','#eff0f4','#2a2d38'],['핑크','#f472b6','#fdebf5','#3d1f31'],['레드','#ef4444','#fde8e8','#401b1b']];
-const okPhoto=u=>typeof u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<150000;
+const okPhoto=u=>typeof u==='string'&&(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<150000||/^avatars\/a[1-5]\.png$/.test(u));
+const CHARS=['a1','a2','a3','a4','a5'];
 function av(i,cls){const u=photos[i];return u?`<img class="av ${cls||''}" src="${u}" alt="">`:`<span class="av ${cls||''}" style="background:var(--c${i})">${esc((names[i]||'?').slice(0,1))}</span>`}
 function applyColors(){const r=document.documentElement.style;[0,1,2].forEach(i=>{const p=Object.values(profiles).find(x=>x.m===i);const k=p&&PAL[p.c]?p.c:i;r.setProperty('--c'+i,PAL[k][1]);r.setProperty('--t'+i,`light-dark(${PAL[k][2]},${PAL[k][3]})`)})}
 let me=null;     // my slot 0..2, null until profile saved
@@ -289,12 +296,14 @@ $('list').onclick=e=>{
 
 // profile
 let draftPhoto=null;
-function showPic(){const n=($('pname').value||'?').slice(0,1);$('ppic').innerHTML=draftPhoto?`<img class="av" src="${draftPhoto}" alt="내 사진">`:`<span class="av" style="background:var(--c0)">${esc(n)}</span>`;$('pdel').hidden=!draftPhoto}
+function showChars(){$('chars').innerHTML=CHARS.map(k=>`<button type="button" data-ch="${k}" aria-pressed="${draftPhoto==='avatars/'+k+'.png'}" aria-label="캐릭터 ${k.slice(1)}"><img src="avatars/${k}.png" alt=""></button>`).join('')}
+function showPic(){showChars();const n=($('pname').value||'?').slice(0,1);$('ppic').innerHTML=draftPhoto?`<img class="av" src="${draftPhoto}" alt="내 사진">`:`<span class="av" style="background:var(--c0)">${esc(n)}</span>`;$('pdel').hidden=!draftPhoto}
 function openProfile(){
   const mine=profiles[user.uid];
   $('pmail').textContent=user.email||'';
   $('pname').value=mine?mine.name:(user.displayName||(user.email||'').split('@')[0]).slice(0,12);
-  draftPhoto=mine&&mine.photo||null;showPic();
+  const usedCh=Object.entries(profiles).filter(([u])=>u!==user.uid).map(([,p])=>p.photo);
+  draftPhoto=mine?mine.photo||null:'avatars/'+(CHARS.find(k=>!usedCh.includes('avatars/'+k+'.png'))||'a1')+'.png';showPic();
   const used={};Object.entries(profiles).forEach(([u,p])=>{if(u!==user.uid)used[p.c]=p.name});
   const freeSlot=[0,1,2].some(i=>!Object.values(profiles).some(p=>p.m===i));
   let pick=mine?mine.c:PAL.findIndex((x,i)=>!(i in used));
@@ -305,6 +314,7 @@ function openProfile(){
 }
 $('pname').oninput=()=>{if(!draftPhoto)showPic()};
 $('pupl').onclick=()=>$('pfile').click();
+$('chars').onclick=e=>{const b=e.target.closest('[data-ch]');if(b){draftPhoto='avatars/'+b.dataset.ch+'.png';showPic()}};
 $('pdel').onclick=()=>{draftPhoto=null;showPic()};
 $('pfile').onchange=()=>{const f=$('pfile').files[0];$('pfile').value='';if(!f)return;
   const url=URL.createObjectURL(f),img=new Image();
@@ -322,7 +332,8 @@ $('pf').onsubmit=async e=>{e.preventDefault();
   const mine=profiles[user.uid];
   const m=mine?mine.m:[0,1,2].find(i=>!Object.values(profiles).some(p=>p.m===i));
   if(m===undefined){note('멤버 자리 3개가 모두 찼어요.');return}
-  const data={name,m,c:+r.value,at:Date.now()};if(draftPhoto)data.photo=draftPhoto;
+  const data={name,m,c:+r.value,at:Date.now()};
+  if(draftPhoto&&draftPhoto.startsWith('avatars/'))data.avatar=draftPhoto.slice(8,10);else if(draftPhoto)data.photo=draftPhoto;
   const ok=await write(()=>db.collection('profiles').doc(user.uid).set(data));
   if(ok)$('pdlg').close();
 };
@@ -378,7 +389,7 @@ function start(){
   let first=true;
   unsub.push(db.collection('profiles').onSnapshot(s=>{
     profiles={};names=EMPTY.slice();photos=[null,null,null];
-    s.docs.forEach(d=>{const v=d.data()||{};if([0,1,2].includes(v.m)){const n=String(v.name||'').slice(0,12)||'이름 없음';const c=Number.isInteger(v.c)&&v.c>=0&&v.c<PAL.length?v.c:v.m;const ph=okPhoto(v.photo)?v.photo:null;profiles[d.id]={name:n,m:v.m,c,photo:ph};names[v.m]=n;photos[v.m]=ph}});
+    s.docs.forEach(d=>{const v=d.data()||{};if([0,1,2].includes(v.m)){const n=String(v.name||'').slice(0,12)||'이름 없음';const c=Number.isInteger(v.c)&&v.c>=0&&v.c<PAL.length?v.c:v.m;const ph=okPhoto(v.photo)&&v.photo.startsWith('data:')?v.photo:(/^a[1-5]$/.test(v.avatar)?'avatars/'+v.avatar+'.png':null);profiles[d.id]={name:n,m:v.m,c,photo:ph};names[v.m]=n;photos[v.m]=ph}});
     applyColors();
     me=profiles[user.uid]?profiles[user.uid].m:null;
     render();
