@@ -80,6 +80,15 @@ form select,form input{min-height:44px;border-radius:12px;border:1px solid var(-
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .pre{display:flex;gap:6px;flex-wrap:wrap}.pre button{min-height:34px;font-size:13px;padding:0 12px;border-color:var(--pill);background:var(--soft);color:light-dark(#3d4170,#c9cdf5)}
 .pre button:hover{border-color:var(--c0)}
+.chk{display:flex!important;align-items:center;gap:8px;font-size:14px!important;color:var(--ink)!important;cursor:pointer;min-height:36px}
+.chk input{width:18px;height:18px;min-height:0;accent-color:var(--c0)}
+.rbox{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px}.rbox[hidden]{display:none}
+.rbox input{background:var(--card)}
+.wds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wds button{min-height:38px;padding:0;font-size:14px;background:var(--card)}
+.wds button[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff;font-weight:600}
+.rinfo{margin:0;font-size:13px;color:var(--mut)}
+.ddlg-b{display:grid;gap:8px}
 .add{background:var(--btn);color:var(--btnink);border:0;font-weight:600}
 .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mut);margin-top:14px}
 .foot button{min-height:36px;font-size:13px}
@@ -175,7 +184,13 @@ img.av{background:var(--soft)}
         <label>운동 시간(분)<input id="mins" type="number" inputmode="numeric" min="0" max="600" step="5" placeholder="예: 45"></label>
       </div>
       <label>메모<input id="memo" maxlength="80" placeholder="같이 할 사람?"></label>
-      <button class="add" type="submit">일정 추가</button>
+      <label class="chk"><input type="checkbox" id="rng"> 기간으로 여러 날 등록</label>
+      <div class="rbox" id="rbox" hidden>
+        <div class="row2"><label>시작일<input id="rs" type="date"></label><label>종료일<input id="re" type="date"></label></div>
+        <label>요일<div class="wds" id="wds"></div></label>
+        <p class="rinfo" id="rinfo"></p>
+      </div>
+      <button class="add" type="submit" id="addb">일정 추가</button>
     </form>
     <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="prof" type="button">내 프로필</button><button id="share" type="button">링크 복사</button><button id="mig" type="button" hidden>예전 일정 가져오기</button><button id="out" type="button">로그아웃</button></div>
   </aside>
@@ -188,6 +203,15 @@ img.av{background:var(--soft)}
     <div class="scard"><h3>운동 종류별 현황</h3><div class="scroll"><table class="st2" id="tkind"></table></div></div>
   </div>
 </section>
+<dialog id="ddlg">
+  <form id="df" class="ddlg-b">
+    <h2 style="font-size:20px">일정 삭제</h2>
+    <p style="margin:0;color:var(--mut);font-size:14px" id="dtxt"></p>
+    <button type="button" id="d1">이 날만 삭제</button>
+    <button type="button" id="dall" class="add">기간 전체 삭제</button>
+    <button type="button" id="dno" style="border:0;background:none;color:var(--mut)">취소</button>
+  </form>
+</dialog>
 <dialog id="pdlg">
   <form id="pf">
     <h2 style="font-size:24px">내 프로필</h2>
@@ -336,18 +360,46 @@ function fail(e){
 }
 async function write(fn){try{await fn();return true}catch(e){fail(e);render();return false}}
 
-$('f').onsubmit=e=>{e.preventDefault();
+let wdays=[true,true,true,true,true,true,true];
+function rangeDates(){const a=$('rs').value,b=$('re').value;if(!a||!b||b<a)return[];
+  const out=[];let d=parse(a);const end=parse(b);while(d<=end&&out.length<=93){if(wdays[d.getDay()])out.push(key(d));d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)}return out}
+function updRange(){const on=$('rng').checked;$('rbox').hidden=!on;
+  $('wds').innerHTML=WD.map((w,i)=>`<button type="button" data-wd="${i}" aria-pressed="${wdays[i]}">${w}</button>`).join('');
+  if(!on){$('addb').textContent='일정 추가';return}
+  const ds=rangeDates();
+  $('rinfo').textContent=ds.length>92?'한 번에 92일까지 등록할 수 있어요.':ds.length?`${ds[0].slice(5).replace('-','/')} ~ ${ds[ds.length-1].slice(5).replace('-','/')} 중 ${ds.length}일에 등록돼요.`:'날짜와 요일을 확인해 주세요.';
+  $('addb').textContent=ds.length&&ds.length<=92?`일정 ${ds.length}개 추가`:'일정 추가'}
+$('rng').onchange=()=>{if($('rng').checked){$('rs').value=sel;if(!$('re').value||$('re').value<sel){const d=parse(sel);$('re').value=key(new Date(d.getFullYear(),d.getMonth()+1,0))}}updRange()};
+$('rs').onchange=$('re').onchange=updRange;
+$('wds').onclick=e=>{const b=e.target.closest('[data-wd]');if(b){wdays[+b.dataset.wd]=!wdays[+b.dataset.wd];updRange()}};
+$('f').onsubmit=async e=>{e.preventDefault();
   if(me==null){openProfile();return}
   const kind=$('kind').value.trim();if(!kind||!col)return;
   const mn=Math.max(0,Math.min(600,Math.round(+$('mins').value||0)));
-  const item={date:sel,m:me,kind,time:$('time').value,min:mn,note:$('memo').value.trim(),done:false,at:Date.now(),uid:user.uid};
+  const base={m:me,kind,time:$('time').value,min:mn,note:$('memo').value.trim(),done:false,at:Date.now(),uid:user.uid};
+  if($('rng').checked){
+    const ds=rangeDates();if(!ds.length||ds.length>92){updRange();return}
+    const grp='g'+Date.now().toString(36);$('addb').disabled=true;
+    const ok=await write(async()=>{for(let i=0;i<ds.length;i+=400){const bt=db.batch();ds.slice(i,i+400).forEach(d=>bt.set(col.doc(),{...base,date:d,grp}));await bt.commit()}});
+    $('addb').disabled=false;
+    if(ok){note(`${ds.length}일에 "${kind}" 일정을 추가했어요.`);$('kind').value='';$('memo').value='';$('mins').value='';$('rng').checked=false;updRange()}
+    return}
   $('kind').value='';$('memo').value='';$('mins').value='';
-  write(()=>col.add(item));
+  write(()=>col.add({...base,date:sel}));
 };
+let delId=null;
+$('d1').onclick=()=>{const id=delId;$('ddlg').close();if(id)write(()=>col.doc(id).delete())};
+$('dall').onclick=()=>{const it=entries.find(x=>x.id===delId);$('ddlg').close();if(!it||!it.grp)return;
+  const ids=entries.filter(x=>x.grp===it.grp).map(x=>x.id);
+  write(async()=>{for(let i=0;i<ids.length;i+=400){const bt=db.batch();ids.slice(i,i+400).forEach(id=>bt.delete(col.doc(id)));await bt.commit()}}).then(ok=>ok&&note(`기간 일정 ${ids.length}개를 삭제했어요.`))};
+$('dno').onclick=()=>$('ddlg').close();
+updRange();
 $('list').onclick=e=>{
   const c=e.target.closest('[data-done]'),d=e.target.closest('[data-del]');
   if(c){const it=entries.find(x=>x.id===c.dataset.done);if(it)write(()=>col.doc(it.id).update({done:!it.done}))}
-  if(d)write(()=>col.doc(d.dataset.del).delete());
+  if(d){const it=entries.find(x=>x.id===d.dataset.del);if(!it)return;
+    if(it.grp){const n=entries.filter(x=>x.grp===it.grp).length;delId=it.id;$('dtxt').textContent=`"${it.kind}" 일정은 기간으로 등록한 일정이에요 (남은 ${n}개).`;$('ddlg').showModal()}
+    else write(()=>col.doc(it.id).delete())}
 };
 
 // profile
@@ -440,7 +492,7 @@ function start(){
     if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email} is not a registered member. Please sign in with a registered email.`;$('lf').hidden=true;$('lout').hidden=false}
     else note('일정을 불러오지 못했어요. 새로고침해 주세요.')};
   unsub.push(col.onSnapshot(s=>{
-    entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),min:Number.isFinite(+v.min)?Math.max(0,Math.min(600,Math.round(+v.min))):0,note:String(v.note||''),done:!!v.done}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
+    entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),min:Number.isFinite(+v.min)?Math.max(0,Math.min(600,Math.round(+v.min))):0,note:String(v.note||''),done:!!v.done,grp:typeof v.grp==='string'?v.grp.slice(0,40):''}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
     if(!s.metadata.fromCache){clearTimeout(t);if(/불러오는/.test($('note').textContent))note('')}
     render();
   },denied));
