@@ -99,6 +99,11 @@ form select,form input{min-height:44px;border-radius:12px;border:1px solid var(-
 .wds button[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff;font-weight:600}
 .rinfo{margin:0;font-size:12px;color:var(--mut)}
 .ddlg-b{display:grid;gap:8px}
+.ndlg p{margin:0;font-size:12px;color:var(--mut);line-height:1.55}
+.ndlg ol{margin:0;padding-left:18px;font-size:12px;line-height:1.7}
+.topic{display:flex;gap:6px;align-items:center}.topic code{flex:1;font-size:14px;font-weight:700;padding:8px 10px;border-radius:10px;background:var(--t0);border:1px solid var(--line);word-break:break-all}
+.ndlg a{color:inherit;font-weight:700}
+.cmin{display:flex;gap:6px;flex-wrap:wrap}.cmin button{min-height:32px;padding:0 10px;font-size:12px}
 #inst{border-color:var(--c0);color:var(--c0);font-weight:600}
 @media(display-mode:standalone){header{padding-top:max(26px,env(safe-area-inset-top))}}
 .pwbox{border:1px solid var(--line);border-radius:14px;padding:0 12px}
@@ -208,7 +213,7 @@ img.av{background:var(--soft)}
       </div>
       <button class="add" type="submit" id="addb">일정 추가</button>
     </form>
-    <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="prof" type="button">내 프로필</button><button id="share" type="button">링크 복사</button><button id="mig" type="button" hidden>예전 일정 가져오기</button><button id="inst" type="button" hidden>앱 설치</button><button id="out" type="button">로그아웃</button></div>
+    <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="prof" type="button">내 프로필</button><button id="nset" type="button">알림 설정</button><button id="share" type="button">링크 복사</button><button id="mig" type="button" hidden>예전 일정 가져오기</button><button id="inst" type="button" hidden>앱 설치</button><button id="out" type="button">로그아웃</button></div>
   </aside>
 </main>
 <section class="sum" aria-labelledby="sumt">
@@ -226,6 +231,34 @@ img.av{background:var(--soft)}
     <button type="button" id="d1">이 날만 삭제</button>
     <button type="button" id="dall" class="add">기간 전체 삭제</button>
     <button type="button" id="dno" style="border:0;background:none;color:var(--mut)">취소</button>
+  </form>
+</dialog>
+<dialog id="cdlg">
+  <form id="cf" class="ddlg-b">
+    <h2 style="font-size:16px">운동 완료 💪</h2>
+    <p style="margin:0;color:var(--mut);font-size:12px" id="ctxt"></p>
+    <label>운동한 시간 (분)<input id="cmin" type="number" inputmode="numeric" min="0" max="600" step="5" placeholder="예: 45"></label>
+    <div class="cmin" id="cq"><button type="button" data-q="20">20분</button><button type="button" data-q="30">30분</button><button type="button" data-q="45">45분</button><button type="button" data-q="60">1시간</button><button type="button" data-q="90">1시간 30분</button></div>
+    <button type="submit" class="add" id="cok">완료로 저장</button>
+    <button type="button" id="cundo" hidden>완료 취소</button>
+    <button type="button" id="cno" style="border:0;background:none;color:var(--mut)">닫기</button>
+  </form>
+</dialog>
+<dialog id="ndlg">
+  <form class="ddlg-b ndlg" method="dialog">
+    <h2 style="font-size:16px">알림 설정</h2>
+    <p>누가 운동 일정을 등록하거나 운동을 완료하면 알림이 와요.</p>
+    <h3 style="font-size:14px;margin:6px 0 0">📱 휴대폰 알림 (앱을 꺼 놔도 와요)</h3>
+    <ol>
+      <li>무료 앱 <b>ntfy</b>를 설치해요. (<a href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">아이폰</a> · <a href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">안드로이드</a>)</li>
+      <li>앱에서 <b>+</b> 를 누르고 아래 주제 이름을 붙여 넣어 구독해요.</li>
+    </ol>
+    <div class="topic"><code id="ntopic"></code><button type="button" id="ncopy">복사</button></div>
+    <label class="chk"><input type="checkbox" id="nsend"> 내 운동 등록·완료를 친구들에게 알리기</label>
+    <h3 style="font-size:14px;margin:6px 0 0">💻 이 기기 알림 (사이트가 열려 있을 때)</h3>
+    <label class="chk"><input type="checkbox" id="nlocal"> 이 기기에서도 알림 띄우기</label>
+    <p id="nmsg"></p>
+    <button class="add">닫기</button>
   </form>
 </dialog>
 <dialog id="pdlg">
@@ -407,10 +440,11 @@ $('f').onsubmit=async e=>{e.preventDefault();
     const grp='g'+Date.now().toString(36);$('addb').disabled=true;
     const ok=await write(async()=>{for(let i=0;i<ds.length;i+=400){const bt=db.batch();ds.slice(i,i+400).forEach(d=>bt.set(col.doc(),{...base,date:d,grp}));await bt.commit()}});
     $('addb').disabled=false;
-    if(ok){note(`${ds.length}일에 "${kind}" 일정을 추가했어요.`);$('kind').value='';$('memo').value='';$('mins').value='';$('rng').checked=false;updRange()}
+    if(ok){note(`${ds.length}일에 "${kind}" 일정을 추가했어요.`);push('새 운동 일정 📅',`${names[me]}님이 ${kind} 일정 ${ds.length}개를 등록했어요 (${md(ds[0])}~${md(ds[ds.length-1])})`,['date']);$('kind').value='';$('memo').value='';$('mins').value='';$('rng').checked=false;updRange()}
     return}
   $('kind').value='';$('memo').value='';$('mins').value='';
-  write(()=>col.add({...base,date:sel}));
+  const day=sel;
+  if(await write(()=>col.add({...base,date:day})))push('새 운동 일정 📅',`${names[me]}님이 ${md(day)} ${kind} 일정을 등록했어요`,['date']);
 };
 let delId=null;
 $('d1').onclick=()=>{const id=delId;$('ddlg').close();if(id)write(()=>col.doc(id).delete())};
@@ -421,11 +455,54 @@ $('dno').onclick=()=>$('ddlg').close();
 updRange();
 $('list').onclick=e=>{
   const c=e.target.closest('[data-done]'),d=e.target.closest('[data-del]');
-  if(c){const it=entries.find(x=>x.id===c.dataset.done);if(it)write(()=>col.doc(it.id).update({done:!it.done}))}
+  if(c){const it=entries.find(x=>x.id===c.dataset.done);if(it)openDone(it)}
   if(d){const it=entries.find(x=>x.id===d.dataset.del);if(!it)return;
     if(it.grp){const n=entries.filter(x=>x.grp===it.grp).length;delId=it.id;$('dtxt').textContent=`"${it.kind}" 일정은 기간으로 등록한 일정이에요 (남은 ${n}개).`;$('ddlg').showModal()}
     else write(()=>col.doc(it.id).delete())}
 };
+
+// 운동 완료 (시간 입력)
+let doneId=null;
+function openDone(it){doneId=it.id;
+  $('ctxt').textContent=`${names[it.m]} · ${md(it.date)} ${it.kind}${it.done?' (완료됨)':''}`;
+  $('cmin').value=it.min||'';$('cok').textContent=it.done?'시간 수정':'완료로 저장';$('cundo').hidden=!it.done;
+  $('cdlg').showModal();if(!matchMedia('(pointer:coarse)').matches)$('cmin').focus()}
+$('cq').onclick=e=>{const b=e.target.closest('[data-q]');if(b)$('cmin').value=b.dataset.q};
+$('cno').onclick=()=>$('cdlg').close();
+$('cundo').onclick=()=>{const id=doneId;$('cdlg').close();if(id)write(()=>col.doc(id).update({done:false}))};
+$('cf').onsubmit=async e=>{e.preventDefault();const it=entries.find(x=>x.id===doneId);$('cdlg').close();if(!it)return;
+  const mn=Math.max(0,Math.min(600,Math.round(+$('cmin').value||0))),was=it.done;
+  if(await write(()=>col.doc(it.id).update({done:true,min:mn}))&&!was){
+    note(`${it.kind} ${mn?fmtMin(mn)+' ':''}운동 완료! 친구들에게 알렸어요.`);
+    push('운동 완료 💪',`${names[it.m]}님이 ${it.kind}${mn?' '+fmtMin(mn):''} 운동했어요!`,['muscle'])}};
+
+// 알림: ntfy(휴대폰) + 이 기기 알림
+const NTFY='pllis-workout-zfejmkw531dppy',SITE='https://kjy890709.github.io/pllis-workout/';
+const md=k=>{const d=parse(k);return `${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`};
+function push(title,message,tags){if(!ls.get('wk-nsend',true))return;
+  fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic:NTFY,title,message,tags,click:SITE})}).catch(()=>{})}
+function sysNote(title,body){if(!ls.get('wk-nlocal',false)||!('Notification' in window)||Notification.permission!=='granted')return;
+  const o={body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'pllis-'+Date.now()};
+  if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,o)).catch(()=>{});
+  else try{new Notification(title,o)}catch(e){}}
+function inform(added,fin){
+  const msgs=[],seen=new Set();
+  added.forEach(e=>{if(e.grp){if(seen.has(e.grp))return;seen.add(e.grp);const g=added.filter(x=>x.grp===e.grp);
+      msgs.push(['새 운동 일정 📅',g.length>1?`${names[e.m]}님이 ${e.kind} 일정 ${g.length}개를 등록했어요 (${md(g[0].date)}~)`:`${names[e.m]}님이 ${md(e.date)} ${e.kind} 일정을 등록했어요`])}
+    else msgs.push(['새 운동 일정 📅',`${names[e.m]}님이 ${md(e.date)} ${e.kind} 일정을 등록했어요`])});
+  fin.forEach(e=>msgs.push(['운동 완료 💪',`${names[e.m]}님이 ${e.kind}${e.min?' '+fmtMin(e.min):''} 운동했어요!`]));
+  if(!msgs.length)return;
+  note(msgs.map(m=>m[1]).join(' · '));
+  msgs.slice(0,3).forEach(([t,b])=>sysNote(t,b))}
+function nstate(){$('nsend').checked=ls.get('wk-nsend',true);
+  const ok='Notification' in window;$('nlocal').disabled=!ok;$('nlocal').checked=ok&&ls.get('wk-nlocal',false)&&Notification.permission==='granted';
+  $('nmsg').textContent=!ok?(isIOS?'아이폰은 홈 화면에 추가한 앱에서만 이 기기 알림을 켤 수 있어요. 휴대폰은 ntfy를 추천해요.':'이 브라우저는 알림을 지원하지 않아요.'):Notification.permission==='denied'?'브라우저 설정에서 이 사이트 알림이 차단되어 있어요.':''}
+$('nset').onclick=()=>{$('ntopic').textContent=NTFY;nstate();$('ndlg').showModal()};
+$('ncopy').onclick=async()=>{try{await navigator.clipboard.writeText(NTFY);$('ncopy').textContent='복사됨'}catch(e){getSelection().selectAllChildren($('ntopic'))}setTimeout(()=>$('ncopy').textContent='복사',1500)};
+$('nsend').onchange=()=>ls.set('wk-nsend',$('nsend').checked);
+$('nlocal').onchange=async()=>{if(!$('nlocal').checked){ls.set('wk-nlocal',false);return}
+  const p=Notification.permission==='granted'?'granted':await Notification.requestPermission().catch(()=>'denied');
+  ls.set('wk-nlocal',p==='granted');nstate();if(p==='granted')sysNote('알림이 켜졌어요','친구들이 운동하면 여기로 알려 드릴게요.')};
 
 // profile
 let draftPhoto=null;
@@ -529,9 +606,15 @@ function start(){
   const denied=e=>{clearTimeout(t);
     if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email}은 멤버로 등록되지 않았어요. 등록된 이메일로 다시 로그인해 주세요.`;$('lf').hidden=true;$('lout').hidden=false}
     else note('일정을 불러오지 못했어요. 새로고침해 주세요.')};
+  let known=null;
   unsub.push(col.onSnapshot(s=>{
-    entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),min:Number.isFinite(+v.min)?Math.max(0,Math.min(600,Math.round(+v.min))):0,note:String(v.note||''),done:!!v.done,grp:typeof v.grp==='string'?v.grp.slice(0,40):''}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
+    entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),min:Number.isFinite(+v.min)?Math.max(0,Math.min(600,Math.round(+v.min))):0,note:String(v.note||''),done:!!v.done,uid:String(v.uid||''),grp:typeof v.grp==='string'?v.grp.slice(0,40):''}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
     if(!s.metadata.fromCache){clearTimeout(t);if(/불러오는/.test($('note').textContent))note('')}
+    if(known){const pend=new Set(s.docs.filter(d=>d.metadata.hasPendingWrites).map(d=>d.id));
+      const added=[],fin=[];entries.forEach(e=>{if(pend.has(e.id)||e.uid===user.uid)return;const o=known.get(e.id);
+        if(!o)added.push(e);else if(!o.done&&e.done)fin.push(e)});
+      inform(added,fin)}
+    if(known||!s.metadata.fromCache)known=new Map(entries.map(e=>[e.id,{done:e.done}]));
     render();
   },denied));
   let first=true;
