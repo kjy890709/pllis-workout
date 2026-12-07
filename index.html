@@ -84,6 +84,8 @@ form select,form input{min-height:44px;border-radius:12px;border:1px solid var(-
 .chk input{width:18px;height:18px;min-height:0;accent-color:var(--c0)}
 .rbox{display:grid;gap:10px;background:var(--soft);border-radius:14px;padding:12px}.rbox[hidden]{display:none}
 .rbox input{background:var(--card)}
+.rbox .row2{grid-template-columns:minmax(0,1fr)}
+.rbox input[type=date]{padding:0 10px;letter-spacing:0;font-variant-numeric:tabular-nums}
 .wds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wds button{min-height:38px;padding:0;font-size:14px;background:var(--card)}
 .wds button[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff;font-weight:600}
