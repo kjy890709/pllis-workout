@@ -1,4 +1,4 @@
-# 플리 운동 캘랜더
+# Pllis Workout Calendar
 
 세 사람이 한 달 운동 일정을 함께 보는 공유 달력.
 
