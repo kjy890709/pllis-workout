@@ -7,6 +7,13 @@
 <script>try{var t=JSON.parse(localStorage.getItem("wk-theme"));if(t==="dark"||t==="auto")document.documentElement.classList.add("t-"+t)}catch(e){}</script>
 <title>Pllis Workout Calendar</title>
 <link rel="icon" type="image/png" href="logo.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#e6e9ff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pllis 운동">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
@@ -92,6 +99,8 @@ form select,form input{min-height:44px;border-radius:12px;border:1px solid var(-
 .wds button[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff;font-weight:600}
 .rinfo{margin:0;font-size:12px;color:var(--mut)}
 .ddlg-b{display:grid;gap:8px}
+#inst{border-color:var(--c0);color:var(--c0);font-weight:600}
+@media(display-mode:standalone){header{padding-top:max(26px,env(safe-area-inset-top))}}
 .pwbox{border:1px solid var(--line);border-radius:14px;padding:0 12px}
 .pwbox summary{cursor:pointer;font-size:12px;font-weight:500;color:var(--mut);min-height:40px;display:flex;align-items:center}
 .pwin{display:grid;gap:8px;padding-bottom:12px}
@@ -199,7 +208,7 @@ img.av{background:var(--soft)}
       </div>
       <button class="add" type="submit" id="addb">일정 추가</button>
     </form>
-    <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="prof" type="button">내 프로필</button><button id="share" type="button">링크 복사</button><button id="mig" type="button" hidden>예전 일정 가져오기</button><button id="out" type="button">로그아웃</button></div>
+    <div class="foot"><span>멤버 칸을 누르면 그 사람만 보기/숨기기</span><button id="prof" type="button">내 프로필</button><button id="share" type="button">링크 복사</button><button id="mig" type="button" hidden>예전 일정 가져오기</button><button id="inst" type="button" hidden>앱 설치</button><button id="out" type="button">로그아웃</button></div>
   </aside>
 </main>
 <section class="sum" aria-labelledby="sumt">
@@ -546,10 +555,23 @@ function applyTheme(t){const r=document.documentElement;r.classList.remove('t-da
 $('thm').onclick=e=>{const b=e.target.closest('[data-th]');if(b){draftTheme=b.dataset.th;applyTheme(draftTheme)}};
 $('pdlg').addEventListener('close',()=>{if(draftTheme!==theme){draftTheme=theme;applyTheme(theme)}});
 applyTheme(theme);
+// PWA: service worker + install button
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let instEvt=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;$('inst').hidden=false});
+addEventListener('appinstalled',()=>{instEvt=null;$('inst').hidden=true;note('앱으로 설치했어요. 홈 화면에서 열 수 있어요.')});
+if(isIOS&&!standalone)$('inst').hidden=false;
+$('inst').onclick=async()=>{
+  if(instEvt){instEvt.prompt();const r=await instEvt.userChoice.catch(()=>null);instEvt=null;if(r&&r.outcome==='accepted')$('inst').hidden=true;return}
+  if(isIOS)note('사파리 아래쪽 공유 버튼(□↑)을 누르고 "홈 화면에 추가"를 고르세요.');
+  else note('브라우저 주소창 오른쪽의 설치 아이콘이나 메뉴(⋮) → "앱 설치"를 눌러 주세요.');
+};
 render();
 try{
   firebase.initializeApp(firebaseConfig);
   auth=firebase.auth();db=firebase.firestore();
+  try{db.enablePersistence({synchronizeTabs:true}).catch(()=>{})}catch(e){}
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];entries=[];profiles={};names=EMPTY.slice();photos=[null,null,null];me=null;user=u;applyColors();
     if(!u){$('login').hidden=false;$('lf').hidden=false;$('lout').hidden=true;setMode(signup);if($('pdlg').open)$('pdlg').close();render();return}
