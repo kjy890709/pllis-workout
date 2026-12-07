@@ -22,7 +22,7 @@
 --t0:light-dark(#efeeff,#27244a);--t1:light-dark(#e3f7fa,#123238);--t2:light-dark(#ffecef,#3c1e25)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--grad);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+body{margin:0;background:var(--grad);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh;word-break:keep-all}
 h1,h2,.big,.nav b,.st .num,.day .n,.add,.gbtn{font-family:"Gmarket Sans",Pretendard,"Noto Sans KR",sans-serif}
 h1,h2,.big{font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
 header{color:var(--ink);padding:26px max(4vw,16px) 6px}
@@ -89,7 +89,13 @@ dialog form{border:0;padding:0}
 #login p{margin:0;color:var(--mut);text-wrap:balance}
 .gbtn{background:var(--btn);color:var(--btnink);border:0;font-weight:700;min-height:52px;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 26px}
 .gbtn[hidden]{display:none}
-.gbtn svg{width:20px;height:20px;background:#fff;border-radius:50%;padding:2px}
+.lform{border:0;padding:0;text-align:left}
+.lform[hidden]{display:none}
+.lform .gbtn{width:100%}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:999px;padding:4px}
+.tabs button{border:0;background:none;min-height:40px;font-weight:700;color:var(--mut)}
+.tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(92,102,190,.12)}
+.link{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;justify-self:center;min-height:36px}
 #lout{background:none;color:var(--mut)}
 .mine{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut)}
 .mine b{color:var(--ink)}
@@ -147,9 +153,16 @@ dialog form{border:0;padding:0}
 <div id="login" hidden>
   <div class="box">
     <h1>플리 운동 캘랜더</h1>
-    <p id="lmsg">세 사람 전용 달력이에요. 구글 계정으로 로그인하세요.</p>
-    <div><button class="gbtn" id="gin" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.2C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.7 6c4.5-4.2 6.9-10.3 6.9-17.7z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.4-.8-3-.8-4.5s.3-3.1.8-4.5l-7.9-6.2C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.1 1.4-4.9 2.3-8.2 2.3-6.2 0-11.5-4.1-13.4-9.8l-7.9 6.2C6.6 42.6 14.6 48 24 48z"/></svg>구글로 로그인</button></div>
-    <div><button id="lout" type="button" hidden style="background:none;color:#fff;border-color:#ffffff40">다른 계정으로 로그인</button></div>
+    <p id="lmsg">세 사람 전용 달력이에요. 이메일로 로그인하세요.</p>
+    <form id="lf" class="lform">
+      <div class="tabs" role="tablist"><button type="button" id="tin" aria-pressed="true">로그인</button><button type="button" id="tup" aria-pressed="false">회원가입</button></div>
+      <label>이메일<input id="lemail" type="email" autocomplete="email" required placeholder="name@gmail.com"></label>
+      <label>비밀번호 (6자 이상)<input id="lpw" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label id="lpw2w" hidden>비밀번호 확인<input id="lpw2" type="password" autocomplete="new-password" minlength="6"></label>
+      <button class="gbtn" id="gin" type="submit">로그인</button>
+      <button type="button" id="lreset" class="link">비밀번호를 잊었어요</button>
+    </form>
+    <div><button id="lout" type="button" hidden>다른 계정으로 로그인</button></div>
   </div>
 </div>
 
@@ -267,7 +280,7 @@ $('list').onclick=e=>{
 function openProfile(){
   const mine=profiles[user.uid];
   $('pmail').textContent=user.email||'';
-  $('pname').value=mine?mine.name:(user.displayName||'').slice(0,12);
+  $('pname').value=mine?mine.name:(user.displayName||(user.email||'').split('@')[0]).slice(0,12);
   const taken={};Object.entries(profiles).forEach(([u,p])=>{if(u!==user.uid)taken[p.m]=p.name});
   let pick=mine?mine.m:[0,1,2].find(i=>!(i in taken));
   $('slots').innerHTML=[0,1,2].map(i=>`<label><input type="radio" name="slot" value="${i}"${i===pick?' checked':''}${i in taken?' disabled':''}><span class="dot" style="background:var(--c${i})"></span>${i in taken?esc(taken[i]):['보라','청록','코랄'][i]}</label>`).join('');
@@ -284,7 +297,7 @@ $('pf').onsubmit=async e=>{e.preventDefault();
 };
 $('prof').onclick=()=>user&&openProfile();
 $('out').onclick=()=>auth&&auth.signOut();
-$('lout').onclick=()=>auth&&auth.signOut().then(login);
+$('lout').onclick=()=>auth&&auth.signOut();
 $('share').onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);note('링크를 복사했어요. 두 분에게 보내 주세요.')}catch(e){note('복사가 안 돼요. 이 주소를 보내 주세요: '+u)}};
 
 // one-time import from the old code-based calendar
@@ -301,28 +314,30 @@ $('mig').onclick=async()=>{
   }catch(e){fail(e)}finally{$('mig').disabled=false}
 };
 
-function login(){
-  const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
-  const t0=Date.now();
-  auth.signInWithPopup(p).catch(e=>{
-    const code=e&&e.code||'unknown';console.error('login',e);
-    if(/popup-blocked|operation-not-supported/.test(code))return auth.signInWithRedirect(p);
-    if(/cancelled-popup/.test(code))return;
-    const inApp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
-    let msg='로그인하지 못했어요 ('+code+').';
-    if(inApp)msg='카카오톡 같은 앱 안의 브라우저에서는 구글 로그인이 막혀요. 오른쪽 위 메뉴에서 "다른 브라우저로 열기"(크롬·사파리)를 눌러 주세요.';
-    else if(/popup-closed/.test(code)&&Date.now()-t0<4000)msg='구글 창이 바로 닫혔어요 ('+code+'). 아래 오류 이름을 알려주세요.';
-    else if(/popup-closed/.test(code))msg='로그인 창이 닫혔어요. 다시 눌러 주세요.';
-    $('lmsg').textContent=msg+(inApp?'':' ['+(e&&e.message||'')+']');
-  });
-}
-$('gin').onclick=login;
+let signup=false;
+function setMode(up){signup=up;$('tin').setAttribute('aria-pressed',!up);$('tup').setAttribute('aria-pressed',up);
+  $('lpw2w').hidden=!up;$('lpw2').required=up;$('gin').textContent=up?'가입하기':'로그인';$('lreset').hidden=up;
+  $('lpw').autocomplete=up?'new-password':'current-password';
+  $('lmsg').textContent=up?'등록된 멤버 이메일로 가입하세요. 비밀번호는 6자 이상이에요.':'세 사람 전용 달력이에요. 이메일로 로그인하세요.'}
+$('tin').onclick=()=>setMode(false);$('tup').onclick=()=>setMode(true);
+const AUTHMSG={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요. 처음이라면 "회원가입"을 먼저 해 주세요.','auth/wrong-password':'비밀번호가 맞지 않아요.','auth/user-not-found':'가입되지 않은 이메일이에요. "회원가입"을 먼저 해 주세요.',
+  'auth/email-already-in-use':'이미 가입된 이메일이에요. "로그인"으로 들어가 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.',
+  'auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/operation-not-allowed':'Firebase에서 "이메일/비밀번호" 로그인이 아직 꺼져 있어요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+const amsg=e=>AUTHMSG[e&&e.code]||('문제가 생겼어요 ('+(e&&e.code||'unknown')+')');
+$('lf').onsubmit=async e=>{e.preventDefault();
+  const em=$('lemail').value.trim().toLowerCase(),pw=$('lpw').value;
+  if(signup&&pw!==$('lpw2').value){$('lmsg').textContent='비밀번호 확인이 달라요.';return}
+  $('gin').disabled=true;
+  try{signup?await auth.createUserWithEmailAndPassword(em,pw):await auth.signInWithEmailAndPassword(em,pw);$('lpw').value=$('lpw2').value=''}
+  catch(err){$('lmsg').textContent=amsg(err)}finally{$('gin').disabled=false}};
+$('lreset').onclick=async()=>{const em=$('lemail').value.trim().toLowerCase();if(!em){$('lmsg').textContent='이메일을 먼저 입력하고 눌러 주세요.';$('lemail').focus();return}
+  try{await auth.sendPasswordResetEmail(em);$('lmsg').textContent=em+'로 비밀번호 재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.'}catch(err){$('lmsg').textContent=amsg(err)}};
 
 function start(){
   col=db.collection('entries');
   let t=setTimeout(()=>note('일정을 불러오는 중… 연결이 느려요.'),10000);
   const denied=e=>{clearTimeout(t);
-    if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email} 계정은 멤버로 등록되지 않았어요. 등록된 구글 계정으로 로그인해 주세요.`;$('gin').hidden=true;$('lout').hidden=false}
+    if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email} 은 멤버로 등록되지 않았어요. 등록된 이메일로 다시 로그인해 주세요.`;$('lf').hidden=true;$('lout').hidden=false}
     else note('일정을 불러오지 못했어요. 새로고침해 주세요.')};
   unsub.push(col.onSnapshot(s=>{
     entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),note:String(v.note||''),done:!!v.done}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
@@ -346,7 +361,7 @@ try{
   auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(u=>{
     unsub.forEach(f=>f());unsub=[];entries=[];profiles={};names=EMPTY.slice();me=null;user=u;
-    if(!u){$('login').hidden=false;$('gin').hidden=false;$('lout').hidden=true;$('lmsg').textContent='세 사람 전용 달력이에요. 구글 계정으로 로그인하세요.';if($('pdlg').open)$('pdlg').close();render();return}
+    if(!u){$('login').hidden=false;$('lf').hidden=false;$('lout').hidden=true;setMode(signup);if($('pdlg').open)$('pdlg').close();render();return}
     $('login').hidden=true;start();
   });
 }catch(e){
