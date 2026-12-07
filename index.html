@@ -26,6 +26,7 @@
 :root,:root[data-theme]{color-scheme:light}
 :root.t-dark{color-scheme:dark}:root.t-auto{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:var(--grad);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font:13px/1.55 "NanumSquareNeo","NanumSquare Neo","NanumSquareNeo-Variable",Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh;word-break:keep-all}
 h1,h2,.big{font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:0}
 header{color:var(--ink);padding:26px 0 6px}
@@ -230,16 +231,16 @@ img.av{background:var(--soft)}
 <div id="login" hidden>
   <div class="box">
     <h1>Pllis Workout Calendar</h1>
-    <p id="lmsg">A private calendar for three. Sign in with your email.</p>
+    <p id="lmsg">세 사람 전용 달력이에요. 이메일로 로그인하세요.</p>
     <form id="lf" class="lform">
-      <div class="tabs" role="tablist"><button type="button" id="tin" aria-pressed="true">Sign in</button><button type="button" id="tup" aria-pressed="false">Sign up</button></div>
-      <label>Email<input id="lemail" type="email" autocomplete="email" required placeholder="name@gmail.com"></label>
-      <label>Password (6+ characters)<input id="lpw" type="password" autocomplete="current-password" minlength="6" required></label>
-      <label id="lpw2w" hidden>Confirm password<input id="lpw2" type="password" autocomplete="new-password" minlength="6"></label>
-      <button class="gbtn" id="gin" type="submit">Sign in</button>
-      <button type="button" id="lreset" class="link">Forgot password?</button>
+      <div class="tabs" role="tablist"><button type="button" id="tin" aria-pressed="true">로그인</button><button type="button" id="tup" aria-pressed="false">회원가입</button></div>
+      <label>이메일<input id="lemail" type="email" autocomplete="email" required placeholder="name@gmail.com"></label>
+      <label>비밀번호 (6자 이상)<input id="lpw" type="password" autocomplete="current-password" minlength="6" required></label>
+      <label id="lpw2w" hidden>비밀번호 확인<input id="lpw2" type="password" autocomplete="new-password" minlength="6"></label>
+      <button class="gbtn" id="gin" type="submit">로그인</button>
+      <button type="button" id="lreset" class="link">비밀번호를 잊었어요</button>
     </form>
-    <div><button id="lout" type="button" hidden>Use another account</button></div>
+    <div><button id="lout" type="button" hidden>다른 계정으로 로그인</button></div>
   </div>
 </div>
 
@@ -471,28 +472,28 @@ $('mig').onclick=async()=>{
 
 let signup=false;
 function setMode(up){signup=up;$('tin').setAttribute('aria-pressed',!up);$('tup').setAttribute('aria-pressed',up);
-  $('lpw2w').hidden=!up;$('lpw2').required=up;$('gin').textContent=up?'Create account':'Sign in';$('lreset').hidden=up;
+  $('lpw2w').hidden=!up;$('lpw2').required=up;$('gin').textContent=up?'가입하기':'로그인';$('lreset').hidden=up;
   $('lpw').autocomplete=up?'new-password':'current-password';
-  $('lmsg').textContent=up?'Sign up with your registered member email. Password must be 6+ characters.':'A private calendar for three. Sign in with your email.'}
+  $('lmsg').textContent=up?'등록된 멤버 이메일로 가입하세요. 비밀번호는 6자 이상이에요.':'세 사람 전용 달력이에요. 이메일로 로그인하세요.'}
 $('tin').onclick=()=>setMode(false);$('tup').onclick=()=>setMode(true);
-const AUTHMSG={'auth/invalid-credential':'Wrong email or password. New here? Use "Sign up" first.','auth/wrong-password':'Wrong password.','auth/user-not-found':'No account with this email. Use "Sign up" first.',
-  'auth/email-already-in-use':'This email already has an account. Use "Sign in".','auth/weak-password':'Password must be at least 6 characters.','auth/invalid-email':'Please check the email address.',
-  'auth/too-many-requests':'Too many attempts. Please try again later.','auth/operation-not-allowed':'Email/password sign-in is turned off in Firebase.','auth/network-request-failed':'Please check your internet connection.'};
-const amsg=e=>AUTHMSG[e&&e.code]||('Something went wrong ('+(e&&e.code||'unknown')+')');
+const AUTHMSG={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요. 처음이라면 "회원가입"을 먼저 해 주세요.','auth/wrong-password':'비밀번호가 맞지 않아요.','auth/user-not-found':'가입되지 않은 이메일이에요. "회원가입"을 먼저 해 주세요.',
+  'auth/email-already-in-use':'이미 가입된 이메일이에요. "로그인"으로 들어가 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.',
+  'auth/too-many-requests':'시도가 너무 많아요. 잠시 후 다시 해 주세요.','auth/operation-not-allowed':'Firebase에서 "이메일/비밀번호" 로그인이 꺼져 있어요.','auth/network-request-failed':'인터넷 연결을 확인해 주세요.'};
+const amsg=e=>AUTHMSG[e&&e.code]||('문제가 생겼어요 ('+(e&&e.code||'unknown')+')');
 $('lf').onsubmit=async e=>{e.preventDefault();
   const em=$('lemail').value.trim().toLowerCase(),pw=$('lpw').value;
-  if(signup&&pw!==$('lpw2').value){$('lmsg').textContent='Passwords do not match.';return}
+  if(signup&&pw!==$('lpw2').value){$('lmsg').textContent='비밀번호 확인이 달라요.';return}
   $('gin').disabled=true;
   try{signup?await auth.createUserWithEmailAndPassword(em,pw):await auth.signInWithEmailAndPassword(em,pw);$('lpw').value=$('lpw2').value=''}
   catch(err){$('lmsg').textContent=amsg(err)}finally{$('gin').disabled=false}};
-$('lreset').onclick=async()=>{const em=$('lemail').value.trim().toLowerCase();if(!em){$('lmsg').textContent='Enter your email first, then tap this.';$('lemail').focus();return}
-  try{await auth.sendPasswordResetEmail(em);$('lmsg').textContent='Password reset email sent to '+em+'. Check your inbox (and spam).'}catch(err){$('lmsg').textContent=amsg(err)}};
+$('lreset').onclick=async()=>{const em=$('lemail').value.trim().toLowerCase();if(!em){$('lmsg').textContent='이메일을 먼저 입력하고 눌러 주세요.';$('lemail').focus();return}
+  try{await auth.sendPasswordResetEmail(em);$('lmsg').textContent=em+'로 비밀번호 재설정 메일을 보냈어요. 메일함(스팸함 포함)을 확인해 주세요.'}catch(err){$('lmsg').textContent=amsg(err)}};
 
 function start(){
   col=db.collection('entries');
   let t=setTimeout(()=>note('일정을 불러오는 중… 연결이 느려요.'),10000);
   const denied=e=>{clearTimeout(t);
-    if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email} is not a registered member. Please sign in with a registered email.`;$('lf').hidden=true;$('lout').hidden=false}
+    if(e&&e.code==='permission-denied'){$('login').hidden=false;$('lmsg').textContent=`${user.email}은 멤버로 등록되지 않았어요. 등록된 이메일로 다시 로그인해 주세요.`;$('lf').hidden=true;$('lout').hidden=false}
     else note('일정을 불러오지 못했어요. 새로고침해 주세요.')};
   unsub.push(col.onSnapshot(s=>{
     entries=s.docs.map(d=>{const v=d.data()||{};return{id:d.id,date:String(v.date||''),m:[0,1,2].includes(v.m)?v.m:0,kind:String(v.kind||''),time:String(v.time||''),min:Number.isFinite(+v.min)?Math.max(0,Math.min(600,Math.round(+v.min))):0,note:String(v.note||''),done:!!v.done,grp:typeof v.grp==='string'?v.grp.slice(0,40):''}}).filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date));
