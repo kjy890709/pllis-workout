@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="light only">
+<meta name="color-scheme" content="light only" id="mcs">
+<script>try{var t=JSON.parse(localStorage.getItem("wk-theme"));if(t==="dark"||t==="auto")document.documentElement.classList.add("t-"+t)}catch(e){}</script>
 <title>Pllis Workout Calendar</title>
 <link rel="icon" type="image/png" href="logo.png">
 <link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css">
@@ -23,6 +24,7 @@
 --c0:#6c63ff;--c1:#17b3c7;--c2:#ff7488;
 --t0:light-dark(#efeeff,#27244a);--t1:light-dark(#e3f7fa,#123238);--t2:light-dark(#ffecef,#3c1e25)}
 :root,:root[data-theme]{color-scheme:light}
+:root.t-dark{color-scheme:dark}:root.t-auto{color-scheme:light dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:var(--grad);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 "NanumSquareNeo","NanumSquare Neo","NanumSquareNeo-Variable",Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh;word-break:keep-all}
 h1,h2,.big{font-weight:700;letter-spacing:-.03em;line-height:1.15;margin:0}
@@ -96,6 +98,7 @@ dialog form{border:0;padding:0}
 .lform .gbtn{width:100%}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);border-radius:999px;padding:4px}
 .tabs button{border:0;background:none;min-height:40px;font-weight:600;color:var(--mut)}
+.th3{grid-template-columns:repeat(3,1fr)}
 .tabs button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(92,102,190,.12)}
 .link{border:0;background:none;color:var(--mut);font-size:14px;text-decoration:underline;justify-self:center;min-height:36px}
 #lout{background:none;color:var(--mut)}
@@ -191,6 +194,7 @@ img.av{background:var(--soft)}
     <label>기본 캐릭터<div class="chars" id="chars"></div></label>
     <label>이름 (달력에 보이는 이름)<input id="pname" maxlength="12" required placeholder="예: 지영"></label>
     <label>내 색<div class="slots colors" id="slots"></div></label>
+    <label>화면 테마<div class="tabs th3" id="thm"><button type="button" data-th="light">라이트</button><button type="button" data-th="dark">다크</button><button type="button" data-th="auto">시스템</button></div></label>
     <div class="row2"><button type="button" id="pc">취소</button><button class="add" type="submit">저장</button></div>
   </form>
 </dialog>
@@ -353,6 +357,7 @@ function openProfile(){
   $('pmail').textContent=user.email||'';
   $('pname').value=mine?mine.name:(user.displayName||(user.email||'').split('@')[0]).slice(0,12);
   const usedCh=Object.entries(profiles).filter(([u])=>u!==user.uid).map(([,p])=>p.photo);
+  draftTheme=theme;applyTheme(theme);
   draftPhoto=mine?mine.photo||null:'avatars/'+(CHARS.find(k=>!usedCh.includes('avatars/'+k+'.png'))||'a1')+'.png';showPic();
   const used={};Object.entries(profiles).forEach(([u,p])=>{if(u!==user.uid)used[p.c]=p.name});
   const freeSlot=[0,1,2].some(i=>!Object.values(profiles).some(p=>p.m===i));
@@ -382,7 +387,8 @@ $('pf').onsubmit=async e=>{e.preventDefault();
   const mine=profiles[user.uid];
   const m=mine?mine.m:[0,1,2].find(i=>!Object.values(profiles).some(p=>p.m===i));
   if(m===undefined){note('멤버 자리 3개가 모두 찼어요.');return}
-  const data={name,m,c:+r.value,at:Date.now()};
+  theme=draftTheme;ls.set('wk-theme',theme);
+  const data={name,m,c:+r.value,theme,at:Date.now()};
   if(draftPhoto&&draftPhoto.startsWith('avatars/'))data.avatar=draftPhoto.slice(8,10);else if(draftPhoto)data.photo=draftPhoto;
   const ok=await write(()=>db.collection('profiles').doc(user.uid).set(data));
   if(ok)$('pdlg').close();
@@ -442,12 +448,21 @@ function start(){
     s.docs.forEach(d=>{const v=d.data()||{};if([0,1,2].includes(v.m)){const n=String(v.name||'').slice(0,12)||'이름 없음';const c=Number.isInteger(v.c)&&v.c>=0&&v.c<PAL.length?v.c:v.m;const ph=okPhoto(v.photo)&&v.photo.startsWith('data:')?v.photo:(/^a[1-5]$/.test(v.avatar)?'avatars/'+v.avatar+'.png':null);profiles[d.id]={name:n,m:v.m,c,photo:ph};names[v.m]=n;photos[v.m]=ph}});
     applyColors();
     me=profiles[user.uid]?profiles[user.uid].m:null;
+    {const mt=(s.docs.find(d=>d.id===user.uid)||{data:()=>({})}).data();if(mt&&THEMES.includes(mt.theme)&&mt.theme!==theme&&!$('pdlg').open){theme=draftTheme=mt.theme;ls.set('wk-theme',theme);applyTheme(theme)}}
     render();
     if(first&&!s.metadata.fromCache){first=false;if(me==null&&!$('pdlg').open)openProfile()}
   },denied));
   const c=oldCode();$('mig').hidden=!c||ls.get('wk-migrated','')===c;
 }
 
+const THEMES=['light','dark','auto'];
+let theme=THEMES.includes(ls.get('wk-theme','light'))?ls.get('wk-theme','light'):'light',draftTheme=theme;
+function applyTheme(t){const r=document.documentElement;r.classList.remove('t-dark','t-auto');if(t!=='light')r.classList.add('t-'+t);
+  $('mcs').content=t==='dark'?'dark':t==='auto'?'light dark':'light only';
+  document.querySelectorAll('#thm [data-th]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t))}
+$('thm').onclick=e=>{const b=e.target.closest('[data-th]');if(b){draftTheme=b.dataset.th;applyTheme(draftTheme)}};
+$('pdlg').addEventListener('close',()=>{if(draftTheme!==theme){draftTheme=theme;applyTheme(theme)}});
+applyTheme(theme);
 render();
 try{
   firebase.initializeApp(firebaseConfig);
