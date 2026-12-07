@@ -265,7 +265,7 @@ const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
 const WD=['일','월','화','수','목','금','토'];
-const PRESETS=['상체','하체','등','가슴','어깨','유산소','러닝','요가','필라테스','수영','휴식'];
+const PRESETS=['상체','하체','등','가슴','어깨','유산소','러닝','산책','요가','필라테스','수영','닌텐도운동','휴식'];
 const ls={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 const now=new Date();
