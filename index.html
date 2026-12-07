@@ -76,11 +76,11 @@ main{width:min(1240px,calc(100% - 2 * max(4vw,16px)));margin-inline:auto;padding
 .panel h2{font-size:19px}
 .panel .sub{color:var(--mut);font-size:12px;margin:4px 0 14px}
 .list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
-.it{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:6px;border-radius:14px;padding:6px 6px 6px 4px;border-left:5px solid}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) 36px 40px;align-items:center;gap:6px;border-radius:14px;padding:6px 6px 6px 4px;border-left:5px solid}
 .it .ck{width:44px;padding:0;font-size:14px;background:var(--card)}
 .it .tx b{display:block;font-weight:600}.it .tx span{font-size:12px;color:var(--mut);display:block;overflow-wrap:anywhere}
 .it.done .tx b{text-decoration:line-through;opacity:.65}
-.it .del{width:44px;padding:0;border:0;background:none;color:var(--mut);font-size:16px}
+.it .del,.it .edt{width:100%;padding:0;border:0;background:none;color:var(--mut);font-size:16px}.it .edt{font-size:14px}
 .empty{color:var(--mut);font-size:12px;padding:14px;border:1px dashed var(--pill);border-radius:14px;text-align:center;background:var(--soft)}
 form{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}
 form label{font-size:12px;font-weight:500;color:var(--mut);display:grid;gap:4px}
@@ -88,6 +88,7 @@ form select,form input{min-height:44px;border-radius:12px;border:1px solid var(-
 .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .pre{display:flex;gap:6px;flex-wrap:wrap}.pre button{min-height:34px;font-size:12px;padding:0 12px;border-color:var(--pill);background:var(--soft);color:light-dark(#3d4170,#c9cdf5)}
 .pre button:hover{border-color:var(--c0)}
+.pre button[aria-pressed=true]{background:var(--c0);border-color:var(--c0);color:#fff;font-weight:600}
 .pre .pedit{background:none;border-style:dashed;color:var(--mut)}
 .plist{display:grid;gap:6px;max-height:46vh;overflow:auto;padding:2px}
 .prow{display:flex;gap:6px;align-items:center}.prow input{flex:1;min-width:0}
@@ -202,7 +203,7 @@ img.av{background:var(--soft)}
     <form id="f">
       <div class="mine" id="mine"></div>
       <label for="kind">운동</label>
-      <input id="kind" maxlength="40" placeholder="예: 하체, 러닝 5km" required>
+      <input id="kind" maxlength="40" placeholder="예: 하체, 러닝 5km (버튼 여러 개 선택 가능)" required>
       <div class="pre" id="pre"></div>
       <div class="row2">
         <label>시간<input id="time" type="time"></label>
@@ -263,6 +264,19 @@ img.av{background:var(--soft)}
     <label class="chk"><input type="checkbox" id="nlocal"> 이 기기에서도 알림 띄우기</label>
     <p id="nmsg"></p>
     <button class="add">닫기</button>
+  </form>
+</dialog>
+<dialog id="xdlg">
+  <form id="xf" class="ddlg-b">
+    <h2 style="font-size:16px">일정 수정</h2>
+    <p style="margin:0;color:var(--mut);font-size:12px" id="xtxt"></p>
+    <label>운동<input id="xkind" maxlength="40" required></label>
+    <div class="pre" id="xpre"></div>
+    <div class="row2"><label>날짜<input id="xdate" type="date" required></label><label>시간<input id="xtime" type="time"></label></div>
+    <label>운동 시간(분)<input id="xmin" type="number" inputmode="numeric" min="0" max="600" step="5" placeholder="예: 45"></label>
+    <label>메모<input id="xmemo" maxlength="80"></label>
+    <label class="chk"><input type="checkbox" id="xdone"> 운동 완료</label>
+    <div class="row2"><button type="button" id="xno">취소</button><button class="add" type="submit">저장</button></div>
   </form>
 </dialog>
 <dialog id="edlg">
@@ -397,7 +411,8 @@ function renderSummary(list,mo){
   $('tmem').innerHTML=`<thead><tr><th>멤버</th><th>운동 횟수</th><th>총 시간</th><th>평균</th><th>점유율</th><th>활동 상태</th></tr></thead><tbody>`+
     rows.map(r=>`<tr><td><span class="who2">${av(r.i)}${esc(names[r.i])}</span></td><td>${r.n}회</td><td>${fmtMin(r.t)}</td><td>${r.avg}분</td><td><span class="share"><i><em style="width:${Math.round(r.sh*100)}%;background:var(--c${r.i})"></em></i>${Math.round(r.sh*100)}%</span></td><td><span class="badge${r.n>=2?' hot':''}">${r.n>=2?'열정 메이트 🔥':'꾸준히 도전 🏃'}</span></td></tr>`).join('')+
     `</tbody><tfoot><tr><td>합계 / 평균</td><td>${done.length}회</td><td>${fmtMin(total)}</td><td>${done.length?Math.round(total/done.length*10)/10:0}분</td><td>${total?100:0}%</td><td>-</td></tr></tfoot>`;
-  const k={};done.forEach(e=>{const n=e.kind.trim()||'기타';(k[n]=k[n]||{n:0,t:0});k[n].n++;k[n].t+=e.min});
+  const k={};done.forEach(e=>{const ns=e.kind.split(',').map(x=>x.trim()).filter(Boolean);if(!ns.length)ns.push('기타');ns.forEach(n=>{(k[n]=k[n]||{n:0,t:0});k[n].n++;k[n].t+=e.min/ns.length})});
+  Object.values(k).forEach(v=>v.t=Math.round(v.t));
   const ks=Object.entries(k).sort((a,b)=>b[1].n-a[1].n||b[1].t-a[1].t);
   $('tkind').innerHTML=ks.length?`<thead><tr><th>운동 종류</th><th>진행 횟수</th><th>총 시간</th></tr></thead><tbody>`+ks.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.n}회</td><td>${fmtMin(v.t)}</td></tr>`).join('')+`</tbody><tfoot><tr><td>합계</td><td>${done.length}회</td><td>${fmtMin(total)}</td></tr></tfoot>`
     :'<tbody><tr><td class="semp">이번 달 완료한 운동이 아직 없어요. 일정의 ✓를 누르면 여기에 모여요.</td></tr></tbody>';
@@ -412,19 +427,25 @@ function renderDay(){
   $('list').innerHTML=es.length?es.map(e=>`<div class="it${e.done?' done':''}" style="background:var(--t${e.m});border-color:var(--c${e.m})">
     <button class="ck" data-done="${esc(e.id)}" aria-label="완료 표시" aria-pressed="${e.done}">${e.done?'✓':''}</button>
     <div class="tx"><b>${esc(e.kind)}</b><span>${av(e.m,'sm')}${esc(names[e.m])}${e.time?' · '+esc(e.time):''}${e.min?' · '+e.min+'분':''}${e.note?' · '+esc(e.note):''}</span></div>
-    <button class="del" data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">아래에서 이 날 운동을 추가하세요</div>';
+    <button class="edt" data-edit="${esc(e.id)}" aria-label="수정">✎</button><button class="del" data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">아래에서 이 날 운동을 추가하세요</div>';
   $('mine').innerHTML=me==null?'먼저 <b>내 프로필</b>을 저장하세요':`<span class="me-chip">${av(me,'sm')}<b>${esc(names[me])}</b></span> 일정으로 추가돼요`;
 }
 
 // 운동 버튼 (내 계정마다 따로 저장)
 let myPresets=null,draftPre=[];
 const cleanPre=a=>Array.isArray(a)?[...new Set(a.map(x=>String(x||'').trim().slice(0,12)).filter(Boolean))].slice(0,30):null;
-function renderPre(){const list=myPresets||ls.get('wk-presets',null)||PRESETS;
-  $('pre').innerHTML=list.map(p=>`<button type="button" data-p="${esc(p)}">${esc(p)}</button>`).join('')+'<button type="button" class="pedit" id="pedit" aria-label="운동 버튼 편집">✎ 편집</button>'}
+const kinds=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
+function syncPre(box,inp){const ks=kinds($(inp).value);$(box).querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',ks.includes(b.dataset.p)))}
+function togglePre(inp,v){let ks=kinds($(inp).value);ks=ks.includes(v)?ks.filter(x=>x!==v):[...ks,v];const out=ks.join(', ');
+  if(out.length>40){note('운동 이름은 모두 합쳐 40자까지 쓸 수 있어요.');return false}$(inp).value=out;return true}
+function renderPre(){const list=myPresets||ls.get('wk-presets',null)||PRESETS;const bs=list.map(p=>`<button type="button" data-p="${esc(p)}" aria-pressed="false">${esc(p)}</button>`).join('');
+  $('pre').innerHTML=bs+'<button type="button" class="pedit" id="pedit" aria-label="운동 버튼 편집">✎ 편집</button>';$('xpre').innerHTML=bs;syncPre('pre','kind');syncPre('xpre','xkind')}
+$('kind').addEventListener('input',()=>syncPre('pre','kind'));$('xkind').addEventListener('input',()=>syncPre('xpre','xkind'));
+$('xpre').onclick=e=>{const b=e.target.closest('[data-p]');if(b){togglePre('xkind',b.dataset.p);syncPre('xpre','xkind')}};
 function drawPre(){$('plist').innerHTML=draftPre.map((p,i)=>`<div class="prow"><input data-i="${i}" maxlength="12" value="${esc(p)}" aria-label="운동 ${i+1}"><button type="button" data-up="${i}" aria-label="위로"${i?'':' disabled'}>↑</button><button type="button" data-dn="${i}" aria-label="아래로"${i<draftPre.length-1?'':' disabled'}>↓</button><button type="button" data-rm="${i}" aria-label="삭제">×</button></div>`).join('')||'<p class="rinfo">버튼이 없어요. 아래에서 추가해 주세요.</p>';
   $('pmsg2').textContent=draftPre.length>=30?'최대 30개까지 만들 수 있어요.':''}
 $('pre').onclick=e=>{if(e.target.closest('#pedit')){draftPre=(myPresets||ls.get('wk-presets',null)||PRESETS).slice();$('pnew').value='';drawPre();$('edlg').showModal();return}
-  const b=e.target.closest('[data-p]');if(b){$('kind').value=b.dataset.p;$('kind').focus()}};
+  const b=e.target.closest('[data-p]');if(b){togglePre('kind',b.dataset.p);syncPre('pre','kind')}};
 $('plist').oninput=e=>{const i=e.target.dataset.i;if(i!=null)draftPre[+i]=e.target.value};
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.rm!=null)draftPre.splice(+d.rm,1);
@@ -481,9 +502,9 @@ $('f').onsubmit=async e=>{e.preventDefault();
     const grp='g'+Date.now().toString(36);$('addb').disabled=true;
     const ok=await write(async()=>{for(let i=0;i<ds.length;i+=400){const bt=db.batch();ds.slice(i,i+400).forEach(d=>bt.set(col.doc(),{...base,date:d,grp}));await bt.commit()}});
     $('addb').disabled=false;
-    if(ok){note(`${ds.length}일에 "${kind}" 일정을 추가했어요.`);push('새 운동 일정 📅',`${names[me]}님이 ${kind} 일정 ${ds.length}개를 등록했어요 (${md(ds[0])}~${md(ds[ds.length-1])})`,['date']);$('kind').value='';$('memo').value='';$('mins').value='';$('rng').checked=false;updRange()}
+    if(ok){note(`${ds.length}일에 "${kind}" 일정을 추가했어요.`);push('새 운동 일정 📅',`${names[me]}님이 ${kind} 일정 ${ds.length}개를 등록했어요 (${md(ds[0])}~${md(ds[ds.length-1])})`,['date']);$('kind').value='';$('memo').value='';$('mins').value='';syncPre('pre','kind');$('rng').checked=false;updRange()}
     return}
-  $('kind').value='';$('memo').value='';$('mins').value='';
+  $('kind').value='';$('memo').value='';$('mins').value='';syncPre('pre','kind');
   const day=sel;
   if(await write(()=>col.add({...base,date:day})))push('새 운동 일정 📅',`${names[me]}님이 ${md(day)} ${kind} 일정을 등록했어요`,['date']);
 };
@@ -495,12 +516,27 @@ $('dall').onclick=()=>{const it=entries.find(x=>x.id===delId);$('ddlg').close();
 $('dno').onclick=()=>$('ddlg').close();
 updRange();
 $('list').onclick=e=>{
-  const c=e.target.closest('[data-done]'),d=e.target.closest('[data-del]');
+  const c=e.target.closest('[data-done]'),d=e.target.closest('[data-del]'),x=e.target.closest('[data-edit]');
+  if(x){const it=entries.find(v=>v.id===x.dataset.edit);if(it)openEdit(it);return}
   if(c){const it=entries.find(x=>x.id===c.dataset.done);if(it)openDone(it)}
   if(d){const it=entries.find(x=>x.id===d.dataset.del);if(!it)return;
     if(it.grp){const n=entries.filter(x=>x.grp===it.grp).length;delId=it.id;$('dtxt').textContent=`"${it.kind}" 일정은 기간으로 등록한 일정이에요 (남은 ${n}개).`;$('ddlg').showModal()}
     else write(()=>col.doc(it.id).delete())}
 };
+
+// 일정 수정
+let editId=null;
+function openEdit(it){editId=it.id;$('xtxt').textContent=`${names[it.m]}님의 일정${it.grp?' · 기간 일정 중 이 날만 바뀌어요':''}`;
+  $('xkind').value=it.kind;$('xdate').value=it.date;$('xtime').value=it.time;$('xmin').value=it.min||'';$('xmemo').value=it.note;$('xdone').checked=it.done;
+  syncPre('xpre','xkind');$('xdlg').showModal()}
+$('xno').onclick=()=>$('xdlg').close();
+$('xf').onsubmit=async e=>{e.preventDefault();const it=entries.find(v=>v.id===editId);if(!it)return $('xdlg').close();
+  const kind=$('xkind').value.trim(),date=$('xdate').value;if(!kind||!/^\d{4}-\d\d-\d\d$/.test(date))return;
+  const upd={kind,date,time:$('xtime').value,min:Math.max(0,Math.min(600,Math.round(+$('xmin').value||0))),note:$('xmemo').value.trim(),done:$('xdone').checked};
+  $('xdlg').close();
+  if(await write(()=>col.doc(it.id).update(upd))){note('일정을 수정했어요.');
+    if(date!==sel){sel=date;const d=parse(date);view=new Date(d.getFullYear(),d.getMonth(),1);render()}
+    if(!it.done&&upd.done)push('운동 완료 💪',`${names[it.m]}님이 ${kind}${upd.min?' '+fmtMin(upd.min):''} 운동했어요!`,['muscle'])}};
 
 // 운동 완료 (시간 입력)
 let doneId=null;
