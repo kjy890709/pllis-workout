@@ -101,6 +101,12 @@ dialog form{border:0;padding:0}
 .slots{display:flex;gap:8px;flex-wrap:wrap}.slots label{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:500;color:var(--ink);cursor:pointer;min-width:90px}
 .slots input{width:auto;min-height:0}.slots label:has(input:checked){border:2px solid var(--c0);font-weight:600;background:var(--soft)}
 .slots label:has(input:disabled){opacity:.45;cursor:not-allowed}
+.colors{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.colors label{min-width:0;padding:8px 10px;font-size:14px}
+.av{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;display:inline-grid;place-items:center;color:#fff;font-size:13px;font-weight:600;line-height:1}
+.av.sm{width:20px;height:20px;font-size:11px;vertical-align:-5px;margin-right:4px}
+.pic{display:flex;align-items:center;gap:14px}.pic .av{width:64px;height:64px;font-size:24px}
+.pic .btns{display:flex;gap:6px;flex-wrap:wrap}.pic button{min-height:36px;font-size:13px}
+@media(max-width:480px){.colors{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .me-chip{display:inline-flex;align-items:center;gap:6px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
 @media(max-width:600px){.stats{gap:6px}.st{padding:10px}.st .num{font-size:22px}.st .num small{display:block;margin:0}
@@ -144,8 +150,9 @@ dialog form{border:0;padding:0}
   <form id="pf">
     <h2 style="font-size:24px">내 프로필</h2>
     <p style="margin:0;font-size:14px;color:var(--mut)" id="pmail"></p>
+    <div class="pic"><span id="ppic"></span><div class="btns"><button type="button" id="pupl">사진 선택</button><button type="button" id="pdel">사진 삭제</button></div><input id="pfile" type="file" accept="image/*" hidden></div>
     <label>이름 (달력에 보이는 이름)<input id="pname" maxlength="12" required placeholder="예: 지영"></label>
-    <label>내 색<div class="slots" id="slots"></div></label>
+    <label>내 색<div class="slots colors" id="slots"></div></label>
     <div class="row2"><button type="button" id="pc">취소</button><button class="add" type="submit">저장</button></div>
   </form>
 </dialog>
@@ -195,7 +202,12 @@ let view=new Date(now.getFullYear(),now.getMonth(),1);
 let sel=key(now);
 const EMPTY=['빈 자리 1','빈 자리 2','빈 자리 3'];
 let names=EMPTY.slice();
-let profiles={}; // uid -> {name,m}
+let profiles={}; // uid -> {name,m,c,photo}
+let photos=[null,null,null];
+const PAL=[['보라','#6c63ff','#efeeff','#27244a'],['청록','#17b3c7','#e3f7fa','#123238'],['코랄','#ff7488','#ffecef','#3c1e25'],['파랑','#3b82f6','#e6efff','#162a4d'],['회색','#8a90a6','#eff0f4','#2a2d38'],['핑크','#f472b6','#fdebf5','#3d1f31'],['레드','#ef4444','#fde8e8','#401b1b']];
+const okPhoto=u=>typeof u==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u)&&u.length<150000;
+function av(i,cls){const u=photos[i];return u?`<img class="av ${cls||''}" src="${u}" alt="">`:`<span class="av ${cls||''}" style="background:var(--c${i})">${esc((names[i]||'?').slice(0,1))}</span>`}
+function applyColors(){const r=document.documentElement.style;[0,1,2].forEach(i=>{const p=Object.values(profiles).find(x=>x.m===i);const k=p&&PAL[p.c]?p.c:i;r.setProperty('--c'+i,PAL[k][1]);r.setProperty('--t'+i,`light-dark(${PAL[k][2]},${PAL[k][3]})`)})}
 let me=null;     // my slot 0..2, null until profile saved
 let user=null;
 let hidden=ls.get('wk-hidden',[false,false,false]);
@@ -213,7 +225,7 @@ function render(){
   $('stats').innerHTML=names.map((n,i)=>{
     const mine=inMonth.filter(e=>e.m===i),done=mine.filter(e=>e.done).length;
     const dd=new Set(mine.filter(e=>e.done).map(e=>e.date)).size;
-    return `<button class="st${hidden[i]?' off':''}" data-m="${i}" aria-pressed="${!hidden[i]}"><span class="nm"><span class="dot" style="background:var(--c${i})"></span>${esc(n)}${i===me?' (나)':''}</span>
+    return `<button class="st${hidden[i]?' off':''}" data-m="${i}" aria-pressed="${!hidden[i]}"><span class="nm">${av(i)}${esc(n)}${i===me?' (나)':''}</span>
       <div class="num">${done}/${mine.length}<small>완료 · 운동한 날 ${dd}일</small></div>
       <div class="bar"><i style="width:${mine.length?Math.round(done/mine.length*100):0}%;background:var(--c${i})"></i></div></button>`}).join('');
   const start=new Date(y,mo,1-new Date(y,mo,1).getDay());
@@ -240,9 +252,9 @@ function renderDay(){
   $('dsub').textContent=es.length?`일정 ${es.length}개 · 완료 ${es.filter(e=>e.done).length}개`:'아직 일정이 없어요';
   $('list').innerHTML=es.length?es.map(e=>`<div class="it${e.done?' done':''}" style="background:var(--t${e.m});border-color:var(--c${e.m})">
     <button class="ck" data-done="${esc(e.id)}" aria-label="완료 표시" aria-pressed="${e.done}">${e.done?'✓':''}</button>
-    <div class="tx"><b>${esc(e.kind)}</b><span>${esc(names[e.m])}${e.time?' · '+esc(e.time):''}${e.note?' · '+esc(e.note):''}</span></div>
+    <div class="tx"><b>${esc(e.kind)}</b><span>${av(e.m,'sm')}${esc(names[e.m])}${e.time?' · '+esc(e.time):''}${e.note?' · '+esc(e.note):''}</span></div>
     <button class="del" data-del="${esc(e.id)}" aria-label="삭제">×</button></div>`).join(''):'<div class="empty">아래에서 이 날 운동을 추가하세요</div>';
-  $('mine').innerHTML=me==null?'먼저 <b>내 프로필</b>을 저장하세요':`<span class="me-chip"><span class="dot" style="background:var(--c${me})"></span><b>${esc(names[me])}</b></span> 일정으로 추가돼요`;
+  $('mine').innerHTML=me==null?'먼저 <b>내 프로필</b>을 저장하세요':`<span class="me-chip">${av(me,'sm')}<b>${esc(names[me])}</b></span> 일정으로 추가돼요`;
 }
 
 $('pre').innerHTML=PRESETS.map(p=>`<button type="button" data-p="${p}">${p}</button>`).join('');
@@ -276,22 +288,42 @@ $('list').onclick=e=>{
 };
 
 // profile
+let draftPhoto=null;
+function showPic(){const n=($('pname').value||'?').slice(0,1);$('ppic').innerHTML=draftPhoto?`<img class="av" src="${draftPhoto}" alt="내 사진">`:`<span class="av" style="background:var(--c0)">${esc(n)}</span>`;$('pdel').hidden=!draftPhoto}
 function openProfile(){
   const mine=profiles[user.uid];
   $('pmail').textContent=user.email||'';
   $('pname').value=mine?mine.name:(user.displayName||(user.email||'').split('@')[0]).slice(0,12);
-  const taken={};Object.entries(profiles).forEach(([u,p])=>{if(u!==user.uid)taken[p.m]=p.name});
-  let pick=mine?mine.m:[0,1,2].find(i=>!(i in taken));
-  $('slots').innerHTML=[0,1,2].map(i=>`<label><input type="radio" name="slot" value="${i}"${i===pick?' checked':''}${i in taken?' disabled':''}><span class="dot" style="background:var(--c${i})"></span>${i in taken?esc(taken[i]):['보라','청록','코랄'][i]}</label>`).join('');
+  draftPhoto=mine&&mine.photo||null;showPic();
+  const used={};Object.entries(profiles).forEach(([u,p])=>{if(u!==user.uid)used[p.c]=p.name});
+  const freeSlot=[0,1,2].some(i=>!Object.values(profiles).some(p=>p.m===i));
+  let pick=mine?mine.c:PAL.findIndex((x,i)=>!(i in used));
+  $('slots').innerHTML=PAL.map((x,i)=>`<label title="${i in used?esc(used[i])+' 님이 사용 중':''}"><input type="radio" name="col" value="${i}"${i===pick?' checked':''}${i in used?' disabled':''}><span class="dot" style="background:${x[1]}"></span>${esc(x[0])}</label>`).join('');
   $('pc').hidden=!mine;
+  if(!mine&&!freeSlot)note('멤버 자리 3개가 모두 찼어요.');
   $('pdlg').showModal();
 }
+$('pname').oninput=()=>{if(!draftPhoto)showPic()};
+$('pupl').onclick=()=>$('pfile').click();
+$('pdel').onclick=()=>{draftPhoto=null;showPic()};
+$('pfile').onchange=()=>{const f=$('pfile').files[0];$('pfile').value='';if(!f)return;
+  const url=URL.createObjectURL(f),img=new Image();
+  img.onload=()=>{const S=160,c=document.createElement('canvas');c.width=c.height=S;const k=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,S,S);URL.revokeObjectURL(url);
+    let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>140000&&q>.4){q-=.15;d=c.toDataURL('image/jpeg',q)}
+    if(okPhoto(d)){draftPhoto=d;showPic()}else note('이 사진은 쓸 수 없어요. 다른 사진을 골라 주세요.')};
+  img.onerror=()=>{URL.revokeObjectURL(url);note('사진을 읽지 못했어요. JPG나 PNG로 골라 주세요.')};
+  img.src=url};
 $('pdlg').addEventListener('cancel',e=>{if(!profiles[user.uid])e.preventDefault()});
 $('pc').onclick=()=>$('pdlg').close();
 $('pf').onsubmit=async e=>{e.preventDefault();
-  const name=$('pname').value.trim().slice(0,12),r=document.querySelector('input[name=slot]:checked');
+  const name=$('pname').value.trim().slice(0,12),r=document.querySelector('input[name=col]:checked');
   if(!name||!r){note('이름과 색을 골라 주세요.');return}
-  const ok=await write(()=>db.collection('profiles').doc(user.uid).set({name,m:+r.value,at:Date.now()}));
+  const mine=profiles[user.uid];
+  const m=mine?mine.m:[0,1,2].find(i=>!Object.values(profiles).some(p=>p.m===i));
+  if(m===undefined){note('멤버 자리 3개가 모두 찼어요.');return}
+  const data={name,m,c:+r.value,at:Date.now()};if(draftPhoto)data.photo=draftPhoto;
+  const ok=await write(()=>db.collection('profiles').doc(user.uid).set(data));
   if(ok)$('pdlg').close();
 };
 $('prof').onclick=()=>user&&openProfile();
@@ -345,8 +377,9 @@ function start(){
   },denied));
   let first=true;
   unsub.push(db.collection('profiles').onSnapshot(s=>{
-    profiles={};names=EMPTY.slice();
-    s.docs.forEach(d=>{const v=d.data()||{};if([0,1,2].includes(v.m)){const n=String(v.name||'').slice(0,12)||'이름 없음';profiles[d.id]={name:n,m:v.m};names[v.m]=n}});
+    profiles={};names=EMPTY.slice();photos=[null,null,null];
+    s.docs.forEach(d=>{const v=d.data()||{};if([0,1,2].includes(v.m)){const n=String(v.name||'').slice(0,12)||'이름 없음';const c=Number.isInteger(v.c)&&v.c>=0&&v.c<PAL.length?v.c:v.m;const ph=okPhoto(v.photo)?v.photo:null;profiles[d.id]={name:n,m:v.m,c,photo:ph};names[v.m]=n;photos[v.m]=ph}});
+    applyColors();
     me=profiles[user.uid]?profiles[user.uid].m:null;
     render();
     if(first&&!s.metadata.fromCache){first=false;if(me==null&&!$('pdlg').open)openProfile()}
@@ -359,7 +392,7 @@ try{
   firebase.initializeApp(firebaseConfig);
   auth=firebase.auth();db=firebase.firestore();
   auth.onAuthStateChanged(u=>{
-    unsub.forEach(f=>f());unsub=[];entries=[];profiles={};names=EMPTY.slice();me=null;user=u;
+    unsub.forEach(f=>f());unsub=[];entries=[];profiles={};names=EMPTY.slice();photos=[null,null,null];me=null;user=u;applyColors();
     if(!u){$('login').hidden=false;$('lf').hidden=false;$('lout').hidden=true;setMode(signup);if($('pdlg').open)$('pdlg').close();render();return}
     $('login').hidden=true;start();
   });
