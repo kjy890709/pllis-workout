@@ -6,10 +6,12 @@
 <title>플리 운동 캘랜더</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
+@font-face{font-family:"Gmarket Sans";font-weight:500;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff") format("woff")}
+@font-face{font-family:"Gmarket Sans";font-weight:700;font-display:swap;src:url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff") format("woff")}
 /* VOICE: 사내 업무 포털처럼 밝고 차분한 톤
    IDEA: 연보라·하늘빛 그라데이션 위에 흰 카드가 떠 있는 업무 대시보드
    PICTURE: 월간 달력 자체가 그림, 사람별 색 칩이 칸을 채움
-   COLOUR and TYPE: 라벤더→하늘 그라데이션, 흰 카드, 청록 포인트, 검정 알약 버튼; Pretendard
+   COLOUR and TYPE: 라벤더→하늘 그라데이션, 흰 카드, 청록 포인트, 검정 알약 버튼; 제목·숫자 Gmarket Sans, 본문 Pretendard
    LAYOUT: 기존 그대로 (상단 제목·월 이동·멤버 현황, 달력 + 선택한 날 패널) */
 :root{color-scheme:light dark;
 --bg:light-dark(#eef0fb,#11131c);--grad:light-dark(linear-gradient(135deg,#e6e9ff 0%,#eef4ff 45%,#e3efff 100%),linear-gradient(135deg,#171a2b 0%,#121522 50%,#101828 100%));
@@ -21,13 +23,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--grad);background-attachment:fixed;background-color:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Pretendard Variable","Noto Sans KR",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
-h1,h2,.big{font-family:inherit;font-weight:800;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1,h2,.big,.nav b,.st .num,.day .n,.add,.gbtn{font-family:"Gmarket Sans",Pretendard,"Noto Sans KR",sans-serif}
+h1,h2,.big{font-weight:700;letter-spacing:-.01em;line-height:1.15;margin:0}
 header{color:var(--ink);padding:26px max(4vw,16px) 6px}
 .top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
 h1{font-size:clamp(30px,4.6vw,42px);text-wrap:balance;display:flex;align-items:center;gap:12px}
 h1::before{content:"";width:.7em;height:.7em;flex:none;background:linear-gradient(135deg,#5ec8ff,#6c63ff);transform:rotate(45deg);border-radius:4px}
 .nav{display:flex;align-items:center;gap:8px}
-.nav b{font-weight:800;font-size:24px;min-width:6.4em;text-align:center;letter-spacing:-.02em}
+.nav b{font-weight:700;font-size:24px;min-width:6.4em;text-align:center;letter-spacing:-.02em}
 button,select,input{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer;border-radius:999px;border:1px solid var(--line);background:var(--card);min-height:44px;padding:0 16px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
@@ -38,8 +41,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 .st.off{opacity:.45}
 .st .nm{display:flex;align-items:center;gap:8px;font-weight:700}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
-.st .num{font-weight:800;font-size:28px;margin-top:4px;letter-spacing:-.02em}
-.st .num small{font-weight:500;font-size:13px;color:var(--mut);margin-left:6px;letter-spacing:0}
+.st .num{font-weight:700;font-size:28px;margin-top:4px;letter-spacing:-.02em}
+.st .num small{font-family:Pretendard,"Noto Sans KR",sans-serif;font-weight:500;font-size:13px;color:var(--mut);margin-left:6px;letter-spacing:0}
 .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;border-radius:3px}
 main{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
 .cal{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
