@@ -243,7 +243,7 @@ img.av{background:var(--soft)}
 <div id="login" hidden>
   <div class="box">
     <h1>Pllis Workout Calendar</h1>
-    <p id="lmsg">세 사람 전용 달력이에요. 이메일로 로그인하세요.</p>
+    <p id="lmsg">이메일로 로그인하세요.</p>
     <form id="lf" class="lform">
       <div class="tabs" role="tablist"><button type="button" id="tin" aria-pressed="true">로그인</button><button type="button" id="tup" aria-pressed="false">회원가입</button></div>
       <label>이메일<input id="lemail" type="email" autocomplete="email" required placeholder="name@gmail.com"></label>
@@ -499,7 +499,7 @@ let signup=false;
 function setMode(up){signup=up;$('tin').setAttribute('aria-pressed',!up);$('tup').setAttribute('aria-pressed',up);
   $('lpw2w').hidden=!up;$('lpw2').required=up;$('gin').textContent=up?'가입하기':'로그인';$('lreset').hidden=up;
   $('lpw').autocomplete=up?'new-password':'current-password';
-  $('lmsg').textContent=up?'등록된 멤버 이메일로 가입하세요. 비밀번호는 6자 이상이에요.':'세 사람 전용 달력이에요. 이메일로 로그인하세요.'}
+  $('lmsg').textContent=up?'등록된 멤버 이메일로 가입하세요. 비밀번호는 6자 이상이에요.':'이메일로 로그인하세요.'}
 $('tin').onclick=()=>setMode(false);$('tup').onclick=()=>setMode(true);
 const AUTHMSG={'auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요. 처음이라면 "회원가입"을 먼저 해 주세요.','auth/wrong-password':'비밀번호가 맞지 않아요.','auth/user-not-found':'가입되지 않은 이메일이에요. "회원가입"을 먼저 해 주세요.',
   'auth/email-already-in-use':'이미 가입된 이메일이에요. "로그인"으로 들어가 주세요.','auth/weak-password':'비밀번호는 6자 이상이어야 해요.','auth/invalid-email':'이메일 주소를 다시 확인해 주세요.',
